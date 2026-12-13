@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>UUGC ARENA</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#08192b">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -517,8 +517,262 @@ details.rec>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list
 details.rec>summary::-webkit-details-marker{display:none}
 details.rec[open]>summary{padding-bottom:12px;border-bottom:1px solid var(--line)}
 td.nw,th.nw{white-space:nowrap}
+/* ===== Glass skin: blue, iOS-style liquid glass, water ripple, per-game ticket animations ===== */
+:root:root:root{
+  --bg:#08192b; --bg2:#0e2a45; --surface:rgba(255,255,255,.07); --surface2:rgba(255,255,255,.10);
+  --ink:#f3f7ff; --ink2:#cfdaf5; --muted:#93a3cf;
+  --line:rgba(255,255,255,.14); --line2:rgba(255,255,255,.24);
+  --accent:#3d8bff; --on-accent:#ffffff; --accent-soft:rgba(61,139,255,.20); --accent-ink:#9cc8ff;
+  --hi:#4cd1ff; --on-hi:#02142a; --on-g:#06101f;
+  --good:#38e3a4; --on-good:#04150e; --good-soft:rgba(56,227,164,.16);
+  --warn:#ffbe5c; --warn-soft:rgba(255,190,92,.15);
+  --bad:#ff6b8d; --on-bad:#fff; --bad-soft:rgba(255,107,141,.16);
+  --info:#6ea8ff; --info-soft:rgba(110,168,255,.16); --live:#ff4d7e;
+  --glass:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+  --edge:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),inset 1px 0 0 rgba(255,255,255,.12);
+  --shadow:0 18px 40px -18px rgba(0,0,0,.75),0 2px 8px rgba(0,0,0,.25);
+  --r:22px; --r2:16px; color-scheme:dark;
+}
+html{background:#08192b}
+body{background:transparent;position:relative}
+body::after{content:"";position:fixed;inset:-6%;z-index:-1;pointer-events:none;background:#08192b url(bg.jpg) center/cover no-repeat;animation:orbs 22s ease-in-out infinite alternate;will-change:transform}
+@keyframes orbs{to{transform:translate3d(-2%,2%,0) scale(1.07)}}
+h1,h2,h3,h4{letter-spacing:.03em}
+
+/* ---- glass surfaces ---- */
+.top,.card,.ticket,.gcard,.news-item,.stat,.pay-card,.notice,.empty,.champ,.res,.mem,.paybox,.lrow,.dlg,.toasts>*,.demo-bar,.foot,.kv,.poster,.locknote,.tbl-wrap{
+  background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid var(--line);box-shadow:var(--edge),var(--shadow)}
+.card,.ticket,.gcard,.news-item,.pay-card,.notice,.empty,.champ,.res,.mem,.paybox,.dlg,.stat,.tbl-wrap{border-radius:var(--r)}
+.lrow{box-shadow:none;border-radius:14px}
+.top{border-radius:0 0 26px 26px;border-top:0;position:sticky}
+.foot{border-radius:26px 26px 0 0;border-bottom:0;margin-top:40px}
+.news-item{box-shadow:none;border-width:0 0 1px;border-radius:0;backdrop-filter:none;background:transparent}
+.card.pad0{overflow:hidden}
+.ovl{background:rgba(3,8,22,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dlg{background:linear-gradient(135deg,rgba(40,60,120,.55),rgba(12,20,50,.75))}
+/* moving specular sheen */
+.ticket::after,.gcard::after,.card.click::after,.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 48%,transparent 62%);transform:translateX(-120%);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.ticket:hover::after,.gcard:hover::after,.btn:hover::after{transform:translateX(120%)}
+
+/* ---- buttons (pill glass) ---- */
+.btn,.pill,.tab,.iconbtn,.chip,.nav a{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.btn{border-radius:999px;border:1px solid rgba(255,255,255,.35);font-weight:800;letter-spacing:.02em;
+  background:linear-gradient(180deg,rgba(120,180,255,.95),rgba(30,100,240,.92));color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -8px 14px rgba(0,40,140,.35),0 10px 24px -8px rgba(40,120,255,.7);
+  transition:transform .2s cubic-bezier(.3,1.5,.5,1),box-shadow .25s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:scale(.94)}
+.btn.ghost,.btn.soft{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);color:var(--ink);border:1px solid var(--line2);text-shadow:none;box-shadow:var(--edge)}
+.btn.soft{color:var(--accent-ink)}
+.btn.ghost:hover,.btn.soft:hover{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.08))}
+.btn.hi{background:linear-gradient(180deg,#8fe6ff,#18a9ff);color:#02142a;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -8px 14px rgba(0,100,180,.3),0 10px 26px -8px rgba(60,200,255,.75)}
+.btn.good{background:linear-gradient(180deg,#6bf0be,#12b97b);color:#04150e}
+.btn.danger{background:linear-gradient(180deg,#ff94ac,#e0345f)}
+.btn.sm{padding:0 14px}
+.iconbtn{border-radius:50%;background:var(--glass);border:1px solid var(--line2);box-shadow:var(--edge)}
+.pill{border-radius:999px;background:var(--glass);border:1px solid var(--line2);box-shadow:var(--edge);color:var(--ink2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pill[aria-pressed="true"]{background:linear-gradient(180deg,rgba(120,180,255,.9),rgba(30,100,240,.85));color:#fff;border-color:rgba(255,255,255,.45)}
+.chip{border-radius:999px;background:var(--glass);border:1px solid var(--line2)}
+.tab{border-radius:999px;border:1px solid transparent;margin:0 2px 8px;transition:background .25s,color .25s}
+.tab[aria-selected="true"]{background:var(--glass);border-color:var(--line2);box-shadow:var(--edge);color:#fff}
+.tabs{border-bottom:0}
+.nav a{border-radius:999px;transition:background .25s,color .25s}
+.nav a:hover{background:rgba(255,255,255,.10)}
+.nav a[aria-current="page"]{background:linear-gradient(180deg,rgba(120,180,255,.85),rgba(30,100,240,.8));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+input,select,textarea,.inp{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--line2);border-radius:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,139,255,.3);outline:0}
+.tbl th{color:var(--accent-ink)}.tbl tr:hover td{background:rgba(255,255,255,.05)}
+.meter{background:rgba(255,255,255,.12)}
+.sect-h h2{position:relative;padding-left:14px}
+.sect-h h2::before{content:"";position:absolute;left:0;top:.1em;bottom:.1em;width:5px;border-radius:4px;background:linear-gradient(var(--hi),var(--accent))}
+
+/* ---- water ripple + jelly press ---- */
+.wr{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:6}
+.wr i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;
+  background:radial-gradient(circle,transparent 52%,rgba(190,225,255,.55) 60%,rgba(255,255,255,.12) 70%,transparent 74%);
+  border:1px solid rgba(255,255,255,.35);transform:scale(0);opacity:.95;animation:ripple 1s cubic-bezier(.15,.6,.3,1) forwards}
+.wr i:nth-child(2){animation-delay:.14s;opacity:.7}
+.wr i:nth-child(3){animation-delay:.28s;opacity:.5}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.jelly{animation:jelly .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jelly{0%{transform:scale(1)}28%{transform:scale(.92,.96)}55%{transform:scale(1.04,1.02)}78%{transform:scale(.99)}100%{transform:scale(1)}}
+
+/* ---- logo, splash ---- */
+.brand{gap:10px}
+.brand .bsep{width:1px;height:28px;background:linear-gradient(transparent,rgba(255,255,255,.5),transparent)}
+.brand b{font-style:italic}
+.brand b i{color:#4ca2ff}
+.logo{filter:drop-shadow(0 0 10px rgba(61,139,255,.7));overflow:visible}
+.logo .lg-crown{transform-origin:32px 12px;animation:crown 4s ease-in-out infinite}
+@keyframes crown{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) rotate(-2deg)}}
+.logo.spin{animation:logospin 1.2s cubic-bezier(.3,1.4,.4,1)}
+@keyframes logospin{0%{transform:scale(1) rotateY(0)}35%{transform:scale(1.25) rotateY(180deg)}70%{transform:scale(1.1) rotateY(360deg);filter:drop-shadow(0 0 22px #8fd0ff)}100%{transform:scale(1) rotateY(360deg)}}
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#08192b url(bg.jpg) center/cover no-repeat;transition:opacity .7s ease .15s,visibility .7s .15s}
+#splash.out{opacity:0;visibility:hidden}
+#splash.out .sp-in>*:not(.sp-stage){opacity:0;transition:opacity .3s}
+.sp-wave{position:absolute;left:0;top:0;width:150px;height:150px;border-radius:50%;border:2px solid rgba(120,200,255,.5);opacity:0;animation:spwave 3.2s ease-out infinite}
+.sp-wave.w2{animation-delay:1.05s}.sp-wave.w3{animation-delay:2.1s}
+@keyframes spwave{0%{transform:scale(.8);opacity:.7}100%{transform:scale(3.4);opacity:0}}
+.sp-stage{position:relative;width:150px;height:150px}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.sp-logo{position:relative;border-radius:50%;animation:sppop 1.1s cubic-bezier(.2,1.3,.4,1) both,spfloat 3.4s 1.1s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(80,170,255,.75));will-change:transform}
+@keyframes sppop{from{opacity:0;transform:scale(.3) rotate(-25deg)}to{opacity:1;transform:none}}
+@keyframes spfloat{50%{transform:translateY(-6px)}}
+.sp-name{font:900 2.4rem/1 var(--f-display);font-style:italic;letter-spacing:.06em;color:#fff;margin-top:8px;animation:rise .8s .3s both}
+.sp-name i{font-style:italic;color:#4ca2ff;margin-left:8px}
+.sp-sub{font:700 11px/1 var(--f-body);letter-spacing:.28em;text-transform:uppercase;color:var(--muted);animation:rise .8s .5s both}
+.sp-bar{width:150px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:18px}
+.sp-bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,transparent,#4ca2ff,#8fe6ff);animation:bar 1.1s linear infinite}
+@keyframes bar{from{transform:translateX(-100%)}to{transform:translateX(380%)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.fbrand{display:flex;align-items:center;gap:12px}
+.ftxt b{display:block;font:900 1.2rem/1 var(--f-display);letter-spacing:.06em}
+.ftxt small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.fold{font-size:0}.fold .muted{font-size:13px}
+
+/* ---- home hero ---- */
+.hero2{position:relative;overflow:hidden;min-height:min(86vh,720px);display:grid;align-items:center;border-radius:0 0 34px 34px;margin-top:-1px;isolation:isolate}
+.h-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;transform:scale(1.08);animation:kenburns 26s ease-in-out infinite alternate;filter:saturate(1.15) contrast(1.05)}
+@keyframes kenburns{to{transform:scale(1.2) translate(-2%,-1%)}}
+.h-shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(4,10,40,.55),rgba(6,22,90,.55) 45%,rgba(5,10,28,.95)),radial-gradient(70% 60% at 50% 40%,rgba(30,100,255,.35),transparent 70%)}
+.h-streaks{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.8;
+  background:linear-gradient(115deg,transparent 0 6%,rgba(40,120,255,.55) 6% 9%,transparent 9% 11%,rgba(80,170,255,.35) 11% 12.500%,transparent 12.500%),linear-gradient(-115deg,transparent 0 6%,rgba(40,120,255,.45) 6% 9%,transparent 9% 11%,rgba(80,170,255,.30) 11% 12.500%,transparent 12.500%);
+  -webkit-mask:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000);mask:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000);animation:streak 6s ease-in-out infinite alternate}
+@keyframes streak{from{opacity:.45}to{opacity:.95}}
+.h-in{text-align:center;padding-block:56px 70px;display:flex;flex-direction:column;align-items:center}
+.h-eyebrow,.h-eyebrow2{display:flex;align-items:center;gap:14px;font:700 13px/1 var(--f-body);letter-spacing:.5em;color:#e8f1ff;text-transform:uppercase;animation:rise .8s both}
+.h-eyebrow i{width:clamp(30px,10vw,110px);height:2px;background:linear-gradient(90deg,transparent,#4ca2ff)}
+.h-eyebrow i:last-child{transform:scaleX(-1)}
+.h-eyebrow2{margin-top:12px;letter-spacing:.4em;animation-delay:.1s;font-size:12px;color:#bcd2ff}
+.h-eyebrow2 u{width:14px;height:2px;background:#4ca2ff}
+.h-title{margin:14px 0 4px;display:flex;flex-direction:column;align-items:center;line-height:.82;font-style:italic;transform:skewX(-8deg)}
+.h-title b{font:900 clamp(5rem,24vw,11rem)/.84 var(--f-display);letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,#fff,#cfe0ff 60%,#8fb4ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 22px rgba(30,100,255,.6));animation:rise .9s .15s both}
+.h-title em{font:900 clamp(4rem,21vw,9.500rem)/.9 var(--f-display);font-style:italic;letter-spacing:.03em;background:linear-gradient(180deg,#8fe6ff,#2f86ff 70%,#1b55e6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 26px rgba(40,140,255,.85));animation:rise .9s .3s both}
+.h-tag{display:flex;gap:14px;align-items:center;font:700 clamp(.9rem,3.6vw,1.4rem)/1 var(--f-body);letter-spacing:.4em;color:#fff;margin:22px 0 0;animation:rise .8s .5s both}
+.h-tag s{text-decoration:none;color:#4ca2ff}
+.h-sub{max-width:44ch;margin:20px auto 0;padding-left:14px;border-left:3px solid #4ca2ff;text-align:left;color:#dce8ff;font-size:15px;animation:rise .8s .65s both}
+.h-sub .bn{color:#aebfe6;font-size:13.500px}
+.hero2 .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px;animation:rise .8s .8s both}
+
+/* ---- ticket game art ---- */
+.ticket{position:relative}
+.tk-stub{position:relative;z-index:4;overflow:visible;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--g-def)) 78%,#fff 0%),color-mix(in srgb,var(--g,var(--g-def)) 45%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.4);color:#fff}
+.tk-stub b{font-size:1.05rem;order:2;margin-top:-2px;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.tk-stub i{order:3}
+.tk-char{width:60px;height:60px;order:1;color:var(--g,#3d8bff);filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.tk-char .sb,.tk-char .pb{animation:breathe 3s ease-in-out infinite;transform-origin:30px 60px}
+@keyframes breathe{50%{transform:translateY(-1.2px)}}
+.mf{opacity:0;transform-origin:59px 32px}
+.bul{position:absolute;left:54px;top:calc(50% - 11px);width:26px;height:4px;border-radius:4px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#ffe9a0 40%,#fff);box-shadow:0 0 12px 3px rgba(255,220,120,.9)}
+.ball{position:absolute;left:44px;bottom:7px;width:15px;height:15px;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));z-index:5;animation:ballidle 2.4s ease-in-out infinite}
+.ball svg{width:100%;height:100%;display:block}
+@keyframes ballidle{50%{transform:translateY(-1.5px) rotate(12deg)}}
+.kick{transform-origin:35px 44px}
+/* Free Fire / PUBG: shoot */
+.ticket.fire .gun{animation:recoil .55s ease-out}
+.ticket.fire .soldier .sb{animation:none;transform:translateX(0)}
+.ticket.fire .mf{animation:flash .14s steps(1) 0s 3,flash .14s steps(1) .24s 2}
+.ticket.fire .bul{animation:bullet .42s .02s cubic-bezier(.45,0,.9,.6) forwards}
+.ticket.fire .bul:after{content:""}
+@keyframes flash{0%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:scale(.8)}100%{opacity:0}}
+@keyframes recoil{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px) rotate(-3deg)}50%{transform:translateX(-1px)}}
+@keyframes bullet{0%{opacity:1;transform:translateX(0)}100%{opacity:1;transform:translateX(var(--tw,500px))}}
+.ticket.fire{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-1px)}}
+/* eFootball: kick */
+.ticket.fire .kick{animation:legkick .5s cubic-bezier(.3,0,.2,1) forwards}
+@keyframes legkick{0%{transform:rotate(0)}35%{transform:rotate(28deg)}60%{transform:rotate(-55deg)}100%{transform:rotate(-8deg)}}
+.ticket.fire .ball{animation:ballx .8s .24s cubic-bezier(.2,.6,.3,1) forwards,bally .8s .24s ease-out forwards,ballspin .8s .24s linear forwards}
+@keyframes ballx{from{left:44px}to{left:calc(var(--tw,500px) - 20px)}}
+@keyframes bally{0%{bottom:7px}35%{bottom:40px}70%{bottom:14px}85%{bottom:20px}100%{bottom:7px}}
+@keyframes ballspin{to{rotate:720deg}}
+/* glass tint per game */
+.ticket[data-g="efootball"]{box-shadow:var(--edge),var(--shadow),0 0 0 1px rgba(160,100,255,.14)}
+.ticket[data-g="freefire"]{box-shadow:var(--edge),var(--shadow),0 0 0 1px rgba(255,150,60,.14)}
+.ticket:hover{transform:translateY(-4px)}
+.gcard:hover{transform:translateY(-3px)}
+
+#app.route-in{animation:routein .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes routein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:560px){.top .wrap{gap:6px 8px}.brand b{font-size:1.3rem}.h-eyebrow{letter-spacing:.3em;font-size:11px}}
+@media (prefers-reduced-motion:reduce){
+  body::after,.h-bg,.h-streaks,.logo .lg-crown,.sp-logo,.sp-bar i,.tk-char .sb,.tk-char .pb,.ball{animation:none!important}
+  .btn::after,.ticket::after,.gcard::after{display:none}
+}
+.nav a{flex:none}
+.hero2{min-height:0}
+.h-in{padding-block:46px 40px}
+.top .acct{flex-wrap:wrap}
+
+.brand .logo{border-radius:50%;filter:drop-shadow(0 0 8px rgba(80,170,255,.6))}
+html.fly .top .brand .logo{opacity:0}
+
+/* ===== ticket clips ===== */
+.ticket:has(.tk-stub.has-clip){grid-template-columns:minmax(0,1fr) auto}
+.ticket .tk-stub.has-clip{grid-column:1/-1;aspect-ratio:16/10;padding:0;overflow:hidden;display:block;background:#0b1d33;border-bottom:1px solid rgba(255,255,255,.14)}
+.tk-stub.has-clip::after{display:none}
+.tk-poster,.tk-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.tk-vid{opacity:0;transition:opacity .25s;background:transparent}
+.tk-stub.play .tk-vid{opacity:1}
+.tk-stub.has-clip::before{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(4,14,28,.8));z-index:1;pointer-events:none}
+.tk-stub.has-clip b{position:absolute;left:12px;bottom:10px;z-index:2;margin:0;font-size:1.15rem;order:0}
+.tk-stub.has-clip i{position:absolute;right:12px;bottom:12px;z-index:2;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);opacity:1;order:0}
+.tk-goal{position:absolute;left:50%;top:40%;z-index:3;transform:translate(-50%,-50%) scale(.3);font:900 40px/1 var(--f-display,system-ui);font-style:italic;letter-spacing:.06em;color:#fff;text-shadow:0 0 22px #4ca2ff,0 3px 12px #000;opacity:0;pointer-events:none}
+.tk-stub.play[data-cat="football"] .tk-goal{animation:goalpop 2.4s ease both}
+@keyframes goalpop{0%,55%{opacity:0;transform:translate(-50%,-50%) scale(.3)}68%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}82%{transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+.ticket.busy{pointer-events:none}
+@media (max-width:560px){.ticket:has(.tk-stub.has-clip){grid-template-columns:minmax(0,1fr)}}
+/* ===== water ripple on empty areas (one fixed element, transform + opacity only) ===== */
+#wrip{position:fixed;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;pointer-events:none;z-index:998;opacity:0;contain:layout style;will-change:transform,opacity}
+#wrip i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(170,220,255,.7);box-shadow:0 0 12px rgba(110,190,255,.45)}
+#wrip i+i{border-width:1px}
+#wrip.go{animation:wripA 1.15s cubic-bezier(.2,.6,.2,1) both}
+#wrip.go i+i{animation:wripB 1.15s .1s cubic-bezier(.2,.6,.2,1) both}
+@keyframes wripA{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(24)}}
+@keyframes wripB{0%{transform:scale(1)}100%{transform:scale(.6)}}
+/* ===== per-button animations (different by kind) ===== */
+.fxk{position:absolute;pointer-events:none;border-radius:inherit}
+.fx-shine{top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:fxs .65s ease-out both}
+@keyframes fxs{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}
+.fx-ring{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(120,200,255,.9);animation:fxr .6s ease-out both}
+@keyframes fxr{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(6)}}
+.fx-pop{animation:fxp .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fxp{0%{transform:scale(.88)}50%{transform:scale(1.1,.94)}100%{transform:scale(1)}}
+.fx-shake{animation:fxh .4s ease}
+@keyframes fxh{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+.fx-spin svg{animation:fxo .55s ease}
+@keyframes fxo{to{transform:rotate(360deg)}}
+.fx-bob{animation:fxb .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes fxb{0%{transform:translateY(0)}40%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){#wrip,.fxk{display:none}.fx-pop,.fx-shake,.fx-bob,.fx-spin svg{animation:none}}
+.ticket:has(.tk-stub.has-clip) .tk-cover{display:none}
+
+/* ===== hall of fame card ===== */
+.champ{grid-template-columns:minmax(0,1fr)}
+.champ .ph{aspect-ratio:16/9;min-height:0;display:grid;place-items:center;background-color:var(--g,var(--g-def));background-size:cover;background-position:center;position:relative}
+.champ .ph:not(.has)::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.28),transparent 60%)}
+.champ .ph .bigl{position:relative;z-index:1;width:42%;max-width:180px;aspect-ratio:1;object-fit:cover;border-radius:22%;box-shadow:0 14px 34px -10px rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.5)}
+.champ .cname{gap:12px}.champ .cname h3{margin:0}
+@media (min-width:760px){.champ{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.champ .ph{aspect-ratio:auto;min-height:230px}}
+/* ===== gallery ===== */
+.gal2{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}
+.gt{position:relative;margin:0;border-radius:20px;overflow:hidden;aspect-ratio:4/5;cursor:pointer;background:#0b1d33;border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 30px -18px #000}
+.gt.feat{grid-column:1/-1;aspect-ratio:16/10}
+.gt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.gt:hover img,.gt:focus-visible img{transform:scale(1.05)}
+.gt figcaption{position:absolute;inset:auto 0 0 0;padding:44px 14px 12px;display:flex;flex-direction:column;gap:3px;background:linear-gradient(transparent,rgba(3,10,22,.92));color:#fff}
+.gt figcaption b{font:800 1.12rem/1.15 var(--f-display,system-ui);letter-spacing:.02em;text-transform:uppercase;text-shadow:0 2px 10px #000}
+.gt.feat figcaption b{font-size:1.7rem}
+.gt figcaption span{font-size:12px;line-height:1.4;opacity:.82;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gt figcaption em{font:600 10.5px/1 system-ui;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#8fd0ff}
+@media (min-width:760px){.gal2{grid-template-columns:repeat(3,minmax(0,1fr))}.gt{aspect-ratio:1}.gt.feat{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}}
+.lb-cap{margin-top:14px;font-size:14px;line-height:1.7;max-height:34vh;overflow:auto}
 </style>
 </head><body>
+<div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-stage"><i class="sp-wave"></i><i class="sp-wave w2"></i><i class="sp-wave w3"></i><img class="logo sp-logo" src="logo.png" width="150" height="150" alt=""></div><div class="sp-name">UUGC<i>ARENA</i></div><div class="sp-sub">Uttara University Gaming Club</div><div class="sp-bar"><i></i></div></div></div>
 <div id="app"><div class="wrap page"><div class="skel" role="status" aria-label="Loading"></div></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
@@ -794,9 +1048,9 @@ const S = {
 
 // ---------- starting data: baseline (games + settings) and optional demo data ----------
 const BASE_GAMES = [
-  { id: 'efootball', name: 'eFootball', glyph: 'eF', color: 'var(--g-efootball)', maxTeam: 4, minTeam: 2, idLabel: 'eFootball ID' },
-  { id: 'freefire', name: 'Free Fire', glyph: 'FF', color: 'var(--g-freefire)', maxTeam: 5, minTeam: 4, idLabel: 'Free Fire UID' },
-  { id: 'pubg', name: 'PUBG Mobile', glyph: 'PM', color: 'var(--g-pubg)', maxTeam: 5, minTeam: 4, idLabel: 'PUBG Mobile ID' },
+  { id: 'efootball', cat: 'football', name: 'eFootball', glyph: 'eF', color: 'var(--g-efootball)', maxTeam: 4, minTeam: 2, idLabel: 'eFootball ID' },
+  { id: 'freefire', cat: 'shooter', name: 'Free Fire', glyph: 'FF', color: 'var(--g-freefire)', maxTeam: 5, minTeam: 4, idLabel: 'Free Fire UID' },
+  { id: 'pubg', cat: 'shooter', name: 'PUBG Mobile', glyph: 'PM', color: 'var(--g-pubg)', maxTeam: 5, minTeam: 4, idLabel: 'PUBG Mobile ID' },
 ];
 const baseline = () => ({
   games: clone(BASE_GAMES),
@@ -1845,10 +2099,22 @@ const pmBadge = m => `<span class="pm ${m}">${m === 'bkash' ? 'bKash' : 'Nagad'}
 const empty = (title, text, action = '') => `<div class="empty"><h4>${esc(title)}</h4><p>${esc(text)}</p>${action}</div>`;
 const sectH = (title, sub, right = '') => `<div class="sect-h"><div><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${right}</div>`;
 
+const SOLDIER = `<svg class="tk-char soldier" viewBox="0 0 64 64" aria-hidden="true"><g class="sb"><rect x="22" y="44" width="7" height="16" rx="3" fill="#1a2238"/><rect x="31" y="44" width="7" height="16" rx="3" fill="#232d4a"/><rect x="20" y="24" width="20" height="23" rx="6" fill="currentColor"/><rect x="22" y="30" width="16" height="6" rx="2" fill="#000" opacity=".25"/><circle cx="30" cy="16" r="8" fill="#f2c9a0"/><path d="M21 15a9 9 0 0 1 18 0v2H21z" fill="#111827"/><rect x="29" y="14" width="11" height="3" rx="1.500" fill="#4cd1ff" opacity=".9"/><g class="gun"><rect x="30" y="29" width="11" height="6" rx="2" fill="#2b3350"/><rect x="38" y="30" width="19" height="4" rx="1.500" fill="#0f1424"/><rect x="45" y="34" width="4" height="6" rx="1" fill="#0f1424"/><rect x="56" y="30.500" width="3" height="3" fill="#6b7694"/><polygon class="mf" points="59,32 66,27 63,32 66,37" fill="#ffd54a"/></g></g></svg>`;
+const PLAYER = `<svg class="tk-char player" viewBox="0 0 64 64" aria-hidden="true"><g class="pb"><rect x="22" y="43" width="8" height="17" rx="3.500" fill="#e8eefc"/><g class="kick"><rect x="31" y="43" width="8" height="17" rx="3.500" fill="#e8eefc"/><rect x="30" y="55" width="12" height="6" rx="3" fill="#0d1226"/></g><rect x="20" y="23" width="21" height="23" rx="7" fill="currentColor"/><path d="M26 23l4 5 4-5z" fill="#fff" opacity=".7"/><circle cx="30.500" cy="15" r="8" fill="#e3b58c"/><path d="M22 13a9 9 0 0 1 17-3c-3 0-9 0-17 3z" fill="#1a1208"/><rect x="14" y="26" width="7" height="14" rx="3.500" fill="#e3b58c" transform="rotate(14 17 26)"/><rect x="40" y="26" width="7" height="14" rx="3.500" fill="#e3b58c" transform="rotate(-24 43 26)"/></g></svg>`;
+const BALL = `<span class="ball"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#0d1226" stroke-width="1.200"/><path d="M10 5l4 3-1.500 5h-5L6 8z" fill="#0d1226"/><path d="M10 5V1M14 8l4-1.500M12.500 13l2.500 3.500M7.500 13 5 16.500M6 8 2 6.500" stroke="#0d1226" stroke-width="1"/></svg></span>`;
+// game category -> which short clip a ticket plays. Known games have their own; a new game takes its category's clip.
+const GAME_CATS = [['football', 'Football (kick and goal)'], ['shooter', 'Shooter (gun fire)'], ['other', 'Other (no clip)']];
+const VID_GAME = { efootball: ['ef1', 'ef3'], freefire: ['ff1', 'ff5'], pubg: ['pb1', 'pb5'], cod: ['cd1', 'cd4'], callofduty: ['cd1', 'cd4'] };
+const VID_CAT = { football: ['ef1', 'ef3'], shooter: ['ff1', 'ff5'] };
+function clipFor(g, squad) {
+  const nm = String(g.name || '').toLowerCase().replace(/[^a-z]/g, '');
+  const p = VID_GAME[g.id] || (/callofduty|^cod/.test(nm) ? VID_GAME.cod : null) || VID_CAT[g.cat] || (/football|soccer/.test(nm) ? VID_CAT.football : null);
+  return p ? p[squad ? 1 : 0] : '';
+}
 function ticket(t) {
   const g = game(t.gameId), si = slotInfo(t), left = si.left, taken = t.slots - left, pc = Math.min(100, Math.round(si.confirmed / Math.max(1, t.slots) * 100)), pr = Math.min(100 - pc, Math.round(si.review / Math.max(1, t.slots) * 100));
-  return `<a class="ticket${t.cover ? ' has-cover' : ''}" href="#tournament-${esc(t.id)}" style="${gStyle(g)}">${t.cover ? `<div class="tk-cover"><img src="${esc(t.cover)}" alt="" decoding="async"></div>` : ''}
-    <div class="tk-stub"><b>${esc(g.glyph)}</b><i>${t.format === 'team' ? 'Squad' : 'Solo'}</i></div>
+  return `<a class="ticket${t.cover ? ' has-cover' : ''}" data-g="${esc(g.id)}" href="#tournament-${esc(t.id)}" style="${gStyle(g)}">${t.cover ? `<div class="tk-cover"><img src="${esc(t.cover)}" alt="" decoding="async"></div>` : ''}
+    ${(() => { const k = clipFor(g, t.format === 'team'); return `<div class="tk-stub${k ? ' has-clip' : ''}" data-clip="${k}" data-cat="${esc(g.cat || '')}">${k ? `<img class="tk-poster" src="${k}.jpg" alt="" decoding="async" loading="lazy"><video class="tk-vid" muted playsinline webkit-playsinline preload="none" poster="${k}.jpg" data-src="${k}.mp4"></video><span class="tk-goal">GOAL!</span>` : ''}<b>${esc(g.glyph)}</b><i>${t.format === 'team' ? 'Squad' : 'Solo'}</i></div>`; })()}
     <div class="tk-main"><div class="row gap-s">${statusChip(t)}${gtag(g)}${t.mode ? chip(MODE_LBL[t.mode], '', true) : ''}</div><h3>${esc(t.title)}</h3>
       <div class="tk-meta"><span>${ic('calendar', 14)}${fmtDT(t.startAt)}</span><span>${ic('trophy', 14)}${esc(t.prize || 'TBA')}</span></div></div>
     <div class="tk-side"><div class="fee ${t.kind === 'free' ? 'free' : ''}">${t.kind === 'free' ? 'FREE' : money(t.fee)}</div>
@@ -1921,7 +2187,8 @@ function requireLogin(msg) {
   return null;
 }
 
-const brand = () => `<a class="brand" href="#home" aria-label="UUGC ARENA home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="8" transform="rotate(45 20 20)" fill="var(--accent)"/><path d="M14 13.5v8.5a6 6 0 0 0 12 0v-8.5" fill="none" stroke="var(--on-accent)" stroke-width="3.4" stroke-linecap="round"/></svg><b>UUGC<i>ARENA</i></b></a>`;
+const logoSvg = (w = 40) => `<img class="logo" src="logo.png" width="${w}" height="${w}" alt="" aria-hidden="true">`;
+const brand = () => `<a class="brand" href="#home" aria-label="UUGC ARENA home">${logoSvg(42)}<span class="bsep"></span><b>UUGC<i>ARENA</i></b></a>`;
 
 function topbar(name) {
   const u = me(), cur = NAVMAP[name] || name;
@@ -1975,7 +2242,7 @@ ACT.resetdemo = async () => {
 function footExtra() { return ''; }
 const foot = () => {
   const s = S.settings();
-  return `<footer class="foot"><div class="wrap"><div><b>UUGC ARENA</b> · ${esc(s.clubName)}<br><span class="muted">উত্তরা ইউনিভার্সিটি গেমিং ক্লাব</span></div>${s.contact ? `<div>Contact <span class="mono">${esc(s.contact)}</span></div>` : ''}${footExtra()}</div></footer>`;
+  return `<footer class="foot"><div class="wrap"><div class="fbrand">${logoSvg(30)}<div class="ftxt"><b>UUGC ARENA</b><small>Uttara University Gaming Club</small></div></div><div class="fold"><b>UUGC ARENA</b> · ${esc(s.clubName)}<br><span class="muted">উত্তরা ইউনিভার্সিটি গেমিং ক্লাব</span></div>${s.contact ? `<div>Contact <span class="mono">${esc(s.contact)}</span></div>` : ''}${footExtra()}</div></footer>`;
 };
 
 // phones: tables become stacked cards, so every cell needs its column name
@@ -2032,7 +2299,7 @@ ACT.login = () => {
       ${ENV.club ? '' : `<div class="notice info">${ic('info', 16)}<span>Demo players all use the password <b class="mono">${DEMO_PW}</b>. Rakib Hasan is Student ID <b class="mono">2321101</b>.</span></div>`}
       <p class="sm muted">Forgot your password? <button type="button" class="linkbtn" data-act="forgot">What to do</button></p>
       <p class="sm muted">New here? <button type="button" class="linkbtn" data-act="signup">Create a player account</button></p></div>`,
-    onSubmit: async f => { const e = await logIn(f.sid, f.pw); if (e) return e; toast('Welcome back, ' + me().gamertag + '!', 'good'); if (me().mustChange) forceNewPassword(); },
+    onSubmit: async f => { if (ACT.adminTry && /^admin/i.test(String(f.sid || '').trim())) return ACT.adminTry(String(f.sid).trim().toLowerCase(), String(f.pw || '')); const e = await logIn(f.sid, f.pw); if (e) return e; toast('Welcome back, ' + me().gamertag + '!', 'good'); if (me().mustChange) forceNewPassword(); },
   });
 };
 ACT.signup = () => {
@@ -2100,8 +2367,12 @@ function resultCard(r) {
 }
 function champCard(c) {
   const t = S.get('tournaments', c.tournamentId), g = t ? game(t.gameId) : game('x');
-  return `<article class="champ" style="${gStyle(g)}"><div class="ph"${c.photo ? ` style="background-image:url('${esc(c.photo)}')"` : ''}>${c.photo ? '' : ic('crown', 54)}</div>
-    <div class="bd"><span class="eyebrow">${esc(c.title)} · ${fmtDate(c.at)}</span><h3>${esc(c.teamName)}</h3>
+  const tm = S.where('teams', x => String(x.name || '').toLowerCase() === String(c.teamName || '').toLowerCase() && (!t || x.gameId === t.gameId))[0];
+  const logo = c.logo || (tm && tm.logo) || '';
+  const mark = logo ? `<span class="av sq lg"><img src="${esc(logo)}" alt=""></span>` : `<span class="av sq lg" style="--c:${esc((tm && tm.color) || colorFor(c.teamName))}">${esc(initials(c.teamName))}</span>`;
+  const ph = c.photo ? `<div class="ph has" style="background-image:url('${esc(c.photo)}')"></div>` : `<div class="ph">${logo ? `<img class="bigl" src="${esc(logo)}" alt="">` : ic('crown', 54)}</div>`;
+  return `<article class="champ" style="${gStyle(g)}">${ph}
+    <div class="bd"><span class="eyebrow">${esc(c.title)} · ${fmtDate(c.at)}</span><div class="row nw cname">${mark}<h3>${esc(c.teamName)}</h3></div>
     ${c.players.length > 1 ? `<div class="sm" style="opacity:.85">${c.players.map(esc).join(' · ')}</div>` : ''}
     <div class="row gap-s">${c.mvpName ? `<span class="mvp">${ic('star', 15)} MVP ${esc(c.mvpName)}</span>` : ''}${c.prize ? `<span class="mvp">${ic('trophy', 15)} ${esc(c.prize)}</span>` : ''}</div>
     ${c.note ? `<p class="sm" style="opacity:.8">${esc(c.note)}</p>` : ''}</div></article>`;
@@ -2115,13 +2386,15 @@ ROUTES.home = () => {
   const news = S.all('news').sort((a, b) => (b.pinned - a.pinned) || b.at - a.at).slice(0, 3);
   const champs = S.all('champions').sort(by('at', -1)).slice(0, 1);
   const results = latestResults(3);
-  return `<section class="hero"><div class="wrap"><div>
-      <span class="eyebrow">${esc(S.settings().clubName)}</span>
-      <h1 style="margin-top:10px">UUGC<span>ARENA</span></h1>
-      <p class="bn">Tournaments, teams and champions of Uttara University. উত্তরা ইউনিভার্সিটির নিজস্ব ইস্পোর্টস প্ল্যাটফর্ম।</p>
+  return `<section class="hero2"><img class="h-bg" src="uni.jpg" alt="" decoding="async"><div class="h-shade"></div><div class="h-streaks"></div>
+    <div class="wrap h-in">
+      <div class="h-eyebrow"><i></i><span>UTTARA UNIVERSITY</span><i></i></div>
+      <div class="h-eyebrow2"><u></u><span>GAMING CLUB</span><u></u></div>
+      <h1 class="h-title"><b>UUGC</b><em>ARENA</em></h1>
+      <p class="h-tag"><span>PLAY</span><s>•</s><span>COMPETE</span><s>•</s><span>WIN</span></p>
+      <p class="h-sub">A Home for Gamers, A Community for Champions at Uttara University.<br><span class="bn">উত্তরা ইউনিভার্সিটির ইস্পোর্টস প্ল্যাটফর্ম।</span></p>
       <div class="cta"><a class="btn hi" href="#tournaments">${ic('trophy', 17)} Browse tournaments</a>${u ? `<a class="btn ghost" href="#me">My dashboard</a>` : `<button class="btn ghost" data-act="signup">Create player account</button>`}</div>
-    </div>
-    <div class="board" aria-label="Club numbers"><h4>${ic('bolt', 15)} Scoreboard</h4>${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div></div></section>
+    </div></section>
   <div class="wrap page">
     ${sectH('On the board', 'Open slots, live matches and what is coming next.', '<a class="btn ghost sm" href="#tournaments">All tournaments ' + ic('arrow', 15) + '</a>')}
     <div class="col gap-l">${live.length ? live.map(ticket).join('') : empty('No tournaments on the board yet', 'New events appear here as soon as the committee publishes them.')}</div>
@@ -2250,11 +2523,11 @@ ACT.ncat = el => { NF.cat = el.dataset.v; render(true); };
 ROUTES.gallery = () => {
   const list = S.all('gallery').sort(by('at', -1));
   return `<div class="wrap page"><div class="sect-h"><div><h1>Gallery</h1><p class="sub">Moments from the club room and the tournament floor.</p></div></div>
-    ${list.length ? `<div class="gal">${list.map(g => `<figure data-act="lightbox" data-id="${esc(g.id)}" tabindex="0" role="button" aria-label="Open ${esc(g.title)}"><img src="${esc(g.image)}" alt="${esc(g.caption || g.title)}" loading="lazy"><figcaption>${esc(g.title)}</figcaption></figure>`).join('')}</div>` : empty('No photos yet', 'Photos from events will be added here.')}</div>`;
+    ${list.length ? `<div class="gal2">${list.map((g, i) => `<figure class="gt${i === 0 ? ' feat' : ''}" data-act="lightbox" data-id="${esc(g.id)}" tabindex="0" role="button" aria-label="Open ${esc(g.title)}"><img src="${esc(g.image)}" alt="${esc(g.title)}" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async"><figcaption><b>${esc(g.title)}</b>${g.caption ? `<span>${esc(g.caption)}</span>` : ''}<em>${fmtDate(g.at)}</em></figcaption></figure>`).join('')}</div>` : empty('No photos yet', 'Photos from events will be added here.')}</div>`;
 };
 ACT.lightbox = el => {
   const g = S.get('gallery', el.dataset.id); if (!g) return;
-  modal({ title: g.title, sub: `${esc(g.caption || '')} · ${fmtDate(g.at)}`, wide: true, noFoot: true, body: `<div class="lightbox"><img src="${esc(g.image)}" alt="${esc(g.caption || g.title)}"></div>` });
+  modal({ title: g.title, sub: fmtDate(g.at), wide: true, noFoot: true, body: `<div class="lightbox"><img src="${esc(g.image)}" alt="${esc(g.title)}">${g.caption ? `<p class="prose lb-cap">${esc(g.caption)}</p>` : ''}</div>` });
 };
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('figure[data-act]')) { e.preventDefault(); e.target.click(); } });
 
@@ -3096,19 +3369,19 @@ CRUD.champions = { col: 'champions', noun: 'champion entry', title: 'Champions &
     modal({ wide: true, title: c ? 'Edit champion' : 'Add champion', submit: c ? 'Save' : 'Publish', body: `<div class="fgrid">${fld('Tournament', sel('tournamentId', tOpts('— Not linked —'), x.tournamentId), { id: 'f-tournamentId' })}${fld('Heading', inp('title', x.title, { ph: 'Free Fire Squad Cup S3' }), { id: 'f-title', hint: 'Leave empty to use the tournament name.' })}
       ${fld('Champion (team or player)', inp('teamName', x.teamName), { id: 'f-teamName' })}${fld('Players (comma separated)', inp('players', x.players.join(', ')), { id: 'f-players' })}
       ${fld('MVP name', inp('mvpName', x.mvpName), { id: 'f-mvpName' })}${fld('MVP account (optional)', sel('mvpId', [['', '— Not linked —'], ...S.all('users').sort(by('gamertag')).map(u => [u.id, u.gamertag])], x.mvpId), { id: 'f-mvpId' })}
-      ${fld('Prize', inp('prize', x.prize), { id: 'f-prize' })}${fld('Note', inp('note', x.note), { id: 'f-note' })}${fld('Photo (optional)', imgField('photo', x.photo, { wide: true, max: 700, type: 'image/jpeg' }))}</div>`,
+      ${fld('Prize', inp('prize', x.prize), { id: 'f-prize' })}${fld('Note', inp('note', x.note), { id: 'f-note' })}${fld('Team photo (optional)', imgField('photo', x.photo, { wide: true, max: 700, type: 'image/jpeg' }))}${fld('Team logo (optional)', imgField('logo', x.logo || null, { max: 160 }))}</div>`,
       onSubmit: f => { const t = S.get('tournaments', f.tournamentId), title = f.title.trim() || (t ? t.title : ''); if (!title || f.teamName.trim().length < 2) return 'Add a heading (or pick a tournament) and the champion name.'; const mv = S.get('users', f.mvpId);
-        S.put('champions', { ...(c || { id: uid('c'), at: Date.now() }), tournamentId: f.tournamentId, title, teamName: f.teamName.trim(), players: f.players.split(',').map(s => s.trim()).filter(Boolean), mvpName: f.mvpName.trim() || (mv ? mv.gamertag : ''), mvpId: f.mvpId, prize: f.prize.trim(), note: f.note.trim(), photo: f.photo || (c && c.photo) || null }); toast('Saved.', 'good'); } });
+        S.put('champions', { ...(c || { id: uid('c'), at: Date.now() }), tournamentId: f.tournamentId, title, teamName: f.teamName.trim(), players: f.players.split(',').map(s => s.trim()).filter(Boolean), mvpName: f.mvpName.trim() || (mv ? mv.gamertag : ''), mvpId: f.mvpId, prize: f.prize.trim(), note: f.note.trim(), photo: f.photo || (c && c.photo) || null, logo: f.logo || (c && c.logo) || null }); toast('Saved.', 'good'); } });
   } };
 ADMPAGES.champions = () => crudPage('champions');
 
 // gallery
 CRUD.gallery = { col: 'gallery', noun: 'photo', title: 'Gallery', sub: 'Photos are resized automatically.', add: 'Add photo', none: 'No photos yet.', rows: () => S.all('gallery').sort(by('at', -1)),
-  hd: 1, cols: [['Photo', r => `<img src="${esc(r.image)}" alt="" width="64" height="48" style="object-fit:cover;border-radius:8px">`], ['Title', r => `<span class="b">${esc(r.title)}</span>`], ['Caption', r => `<span class="muted">${esc(r.caption || '')}</span>`], ['Date', r => `<span class="muted">${fmtDate(r.at)}</span>`]],
+  hd: 1, cols: [['Photo', r => `<img src="${esc(r.image)}" alt="" width="64" height="48" style="object-fit:cover;border-radius:8px">`], ['Title', r => `<span class="b">${esc(r.title)}</span>`], ['Caption', r => `<span class="muted">${esc(String(r.caption || '').slice(0, 80))}${String(r.caption || '').length > 80 ? '…' : ''}</span>`], ['Date', r => `<span class="muted">${fmtDate(r.at)}</span>`]],
   form(g) {
     const x = g || { title: '', caption: '', image: null };
-    modal({ title: g ? 'Edit photo' : 'Add photo', submit: g ? 'Save photo' : 'Upload photo', body: `<div class="col">${fld('Photo', imgField('image', x.image, { wide: true, max: 900, type: 'image/jpeg' }))}${fld('Title', inp('title', x.title, { max: 40 }), { id: 'f-title' })}${fld('Caption', inp('caption', x.caption, { max: 90 }), { id: 'f-caption' })}</div>`,
-      onSubmit: f => { const img = f.image || x.image; if (!img) return 'Choose a photo.'; if (f.title.trim().length < 2) return 'Add a short title.'; S.put('gallery', { ...(g || { id: uid('g'), at: Date.now() }), title: f.title.trim(), caption: f.caption.trim(), image: img }); toast('Photo saved.', 'good'); } });
+    modal({ title: g ? 'Edit photo' : 'Add photo', submit: g ? 'Save photo' : 'Upload photo', body: `<div class="col">${fld('Photo', imgField('image', x.image, { wide: true, max: 900, type: 'image/jpeg' }))}${fld('Title', inp('title', x.title, { max: 60, ph: 'Short and bold' }), { id: 'f-title', hint: 'Shown big and bold on the photo.' })}${fld('Caption (up to 500 words)', txa('caption', x.caption || '', { rows: 6 }), { id: 'f-caption', hint: 'Shown small under the title. Leave empty for none.' })}</div>`,
+      onSubmit: f => { const img = f.image || x.image; if (!img) return 'Choose a photo.'; if (f.title.trim().length < 2) return 'Add a short title.'; if (f.caption.trim().split(/\s+/).filter(Boolean).length > 500) return 'The caption is longer than 500 words.'; S.put('gallery', { ...(g || { id: uid('g'), at: Date.now() }), title: f.title.trim(), caption: f.caption.trim(), image: img }); toast('Photo saved.', 'good'); } });
   } };
 ADMPAGES.gallery = () => crudPage('gallery');
 
@@ -3153,10 +3426,10 @@ ACT.cleardata = async () => {
 };
 
 function gameForm(g) {
-  const x = g || { name: '', glyph: '', color: GAME_COLORS[3][0], minTeam: 2, maxTeam: 5, idLabel: '' };
+  const x = g || { cat: 'shooter', name: '', glyph: '', color: GAME_COLORS[3][0], minTeam: 2, maxTeam: 5, idLabel: '' };
   const colors = GAME_COLORS.some(c => c[0] === x.color) ? GAME_COLORS : [[x.color, 'Current'], ...GAME_COLORS];
   modal({ title: g ? 'Edit game' : 'Add game', submit: g ? 'Save game' : 'Add game',
-    body: `<div class="fgrid">${fld('Game name', inp('name', x.name, { max: 30 }), { id: 'f-name', full: true })}${fld('Short mark (2 letters)', inp('glyph', x.glyph, { max: 3 }), { id: 'f-glyph' })}${fld('Colour', sel('color', colors, x.color), { id: 'f-color' })}${fld('Smallest squad', inp('minTeam', x.minTeam, { type: 'number', attrs: 'min="1"' }), { id: 'f-minTeam', hint: 'Needed to register.' })}${fld('Largest squad', inp('maxTeam', x.maxTeam, { type: 'number', attrs: 'min="1"' }), { id: 'f-maxTeam', hint: 'Players per team.' })}${fld('In-game ID label', inp('idLabel', x.idLabel, { ph: 'Free Fire UID' }), { id: 'f-idLabel', full: true })}</div>`,
+    body: `<div class="fgrid">${fld('Game name', inp('name', x.name, { max: 30 }), { id: 'f-name', full: true })}${fld('Short mark (2 letters)', inp('glyph', x.glyph, { max: 3 }), { id: 'f-glyph' })}${fld('Colour', sel('color', colors, x.color), { id: 'f-color' })}${fld('Smallest squad', inp('minTeam', x.minTeam, { type: 'number', attrs: 'min="1"' }), { id: 'f-minTeam', hint: 'Needed to register.' })}${fld('Largest squad', inp('maxTeam', x.maxTeam, { type: 'number', attrs: 'min="1"' }), { id: 'f-maxTeam', hint: 'Players per team.' })}${fld('In-game ID label', inp('idLabel', x.idLabel, { ph: 'Free Fire UID' }), { id: 'f-idLabel', full: true })}${fld('Game category', sel('cat', GAME_CATS.map(c => [c[0], c[1]]), x.cat || 'other'), { id: 'f-cat', full: true, hint: 'Decides the animation on its tickets.' })}</div>`,
     onSubmit: f => {
       const name = f.name.trim(), mn = Math.floor(+f.minTeam), mx = Math.floor(+f.maxTeam);
       if (name.length < 2) return 'Enter the game name.';
@@ -3165,7 +3438,7 @@ function gameForm(g) {
       if (g && mx < Math.max(0, ...S.where('teams', t => t.gameId === g.id).map(t => t.members.length))) return 'A team in this game already has more players than that.';
       let id = g ? g.id : (name.toLowerCase().replace(/[^a-z0-9]+/g, '') || uid('g'));
       if (!g && S.get('games', id)) id = uid('g');
-      S.put('games', { id, name, glyph: (f.glyph.trim() || initials(name)).slice(0, 3), color: f.color, minTeam: mn, maxTeam: mx, idLabel: f.idLabel.trim() || name + ' ID' });
+      S.put('games', { id, name, glyph: (f.glyph.trim() || initials(name)).slice(0, 3), color: f.color, minTeam: mn, maxTeam: mx, idLabel: f.idLabel.trim() || name + ' ID', cat: f.cat || 'other' });
       toast('Game saved.', 'good');
     } });
 }
@@ -4729,6 +5002,108 @@ ACT.vtfee = () => modal({ title: 'Verification fee', submit: 'Save', body: `<div
 ACT.vtok = el => { const u = S.get('users', el.dataset.id); if (!u || !u.vreq) return; vtGrant(u.id, 'paid'); S.patch('users', u.id, { vreq: { status: 'approved', at: Date.now(), txn: u.vreq.txn, fee: u.vreq.fee } }); toast('Approved.', 'good'); };
 ACT.vtno = el => { const u = S.get('users', el.dataset.id); if (!u || !u.vreq) return; modal({ title: 'Reject the request', sub: esc(u.gamertag), submit: 'Reject', danger: true, body: `<div class="col">${fld('Reason', inp('reason', ''), { id: 'f-reason' })}</div>`, onSubmit: f => { S.patch('users', u.id, { vreq: { status: 'rejected', reason: String(f.reason || '').trim().slice(0, 120), at: Date.now() } }); toast('Rejected. The photo was deleted.'); } }); };
 ACT.vtdel = async el => { const u = S.get('users', el.dataset.id); if (!await ask('Take away the blue tick?', u ? u.gamertag + ' will no longer be verified. You can give it again any time.' : '', 'Take away', true)) return; vtRemove(el.dataset.id); toast('Tick removed.'); };
+// ---------- fx: water ripple on empty areas, per-button animation, ticket clips, logo + splash (visual only) ----------
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 1) water ripple where nothing clickable sits
+  const wrip = document.createElement('div'); wrip.id = 'wrip'; wrip.innerHTML = '<i></i><i></i>'; document.body.appendChild(wrip);
+  const CLICKY = 'a,button,input,select,textarea,label,summary,[role="button"],.btn,.tab,.iconbtn,.pill,.chip,.ticket,.gcard,.card.click,.lrow.click,video,.dlg';
+  // 2) button kinds
+  const kindOf = el => {
+    if (el.classList.contains('danger')) return 'shake';
+    if (el.classList.contains('iconbtn')) return 'spin';
+    if (el.classList.contains('good')) return 'pop';
+    if (el.classList.contains('tab') || el.closest('.nav') || el.classList.contains('pill')) return 'bob';
+    if (el.classList.contains('ghost') || el.classList.contains('soft') || el.classList.contains('chip')) return 'ring';
+    return 'shine';
+  };
+  const BTN = '.btn,.tab,.iconbtn,.pill,.nav a,.chip.btn,.lrow.click';
+  document.addEventListener('pointerdown', e => {
+    if (reduce) return;
+    const t = e.target.closest && e.target.closest(BTN);
+    if (!t) {
+      if (e.target.closest && e.target.closest(CLICKY)) return;
+      wrip.style.left = e.clientX + 'px'; wrip.style.top = e.clientY + 'px';
+      wrip.classList.remove('go'); void wrip.offsetWidth; wrip.classList.add('go');
+      return;
+    }
+    if (t.disabled) return;
+    const k = kindOf(t);
+    if (k === 'shine' || k === 'ring') {
+      const r = t.getBoundingClientRect(), s = document.createElement('i');
+      s.className = 'fxk fx-' + k;
+      if (k === 'ring') { s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px'; }
+      if (getComputedStyle(t).position === 'static') t.style.position = 'relative';
+      t.appendChild(s); setTimeout(() => s.remove(), 750);
+    } else {
+      const c = 'fx-' + k; t.classList.remove(c); void t.offsetWidth; t.classList.add(c); setTimeout(() => t.classList.remove(c), 600);
+    }
+  }, { passive: true });
+
+  // 3) tickets: load the clip when the ticket is on screen (unless data saver / slow link)
+  const conn = navigator.connection || {}, lite = conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
+  const prep = v => { if (!v.src && v.dataset.src) { v.src = v.dataset.src; v.preload = 'auto'; } };
+  const io = 'IntersectionObserver' in window && !lite ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { prep(en.target); io.unobserve(en.target); } }), { rootMargin: '150px' }) : null;
+  const scan = () => document.querySelectorAll('.tk-vid:not([data-w])').forEach(v => { v.dataset.w = '1'; if (io) io.observe(v); });
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); scan();
+  document.addEventListener('pointerdown', e => { const v = e.target.closest && e.target.closest('.ticket') && e.target.closest('.ticket').querySelector('.tk-vid'); if (v) prep(v); }, { passive: true });
+
+  // ticket tap: play the clip (fast), then open the tournament
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('a.ticket');
+    if (!t || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    const stub = t.querySelector('.tk-stub.has-clip'), v = stub && stub.querySelector('.tk-vid');
+    if (!v || reduce) return;
+    e.preventDefault();
+    if (t.classList.contains('busy')) return;
+    const href = t.getAttribute('href'); t.classList.add('busy');
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; location.hash = href.slice(1); setTimeout(() => { t.classList.remove('busy'); stub.classList.remove('play'); try { v.pause(); v.currentTime = 0; } catch (x) {} }, 600); };
+    prep(v);
+    v.playbackRate = 2;
+    try { v.currentTime = 0; } catch (x) {}
+    const p = v.play();
+    stub.classList.add('play');
+    v.addEventListener('ended', go, { once: true });
+    v.addEventListener('playing', () => setTimeout(go, 2300), { once: true });
+    setTimeout(go, 5000);
+    if (p && p.catch) p.catch(() => setTimeout(go, 350));
+  });
+  window.addEventListener('pageshow', () => document.querySelectorAll('.ticket.busy').forEach(t => { t.classList.remove('busy'); const s = t.querySelector('.tk-stub'); s && s.classList.remove('play'); }));
+
+  // 4) logo animation on tap
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.brand,[data-act="login"],[data-act="signup"],[data-act="adminlogin"]');
+    if (!b) return;
+    const l = document.querySelector('.top .logo'); if (!l) return;
+    l.classList.remove('spin'); void l.getBoundingClientRect(); l.classList.add('spin');
+    setTimeout(() => l.classList.remove('spin'), 1300);
+  });
+
+  // splash: stays until the first page is drawn (min 1.1s, max 8s)
+  const sp = document.getElementById('splash'), t0 = performance.now();
+  if (sp) {
+    let gone = false;
+    const hide = () => {
+      if (gone) return; gone = true;
+      const L = sp.querySelector('.sp-logo'), T = document.querySelector('.top .brand .logo');
+      if (L && T && matchMedia('(prefers-reduced-motion:no-preference)').matches) {
+        const a = L.getBoundingClientRect(), b = T.getBoundingClientRect();
+        const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), s = b.width / a.width;
+        document.documentElement.classList.add('fly');
+        L.style.animation = 'none'; L.style.transition = 'transform .85s cubic-bezier(.65,0,.25,1)';
+        void L.offsetWidth; L.style.transform = `translate(${dx}px,${dy}px) scale(${s})`;
+        sp.classList.add('out');
+        setTimeout(() => { document.documentElement.classList.remove('fly'); sp.remove(); }, 1000);
+      } else { sp.classList.add('out'); setTimeout(() => sp.remove(), 800); }
+    };
+    const check = () => { if (document.querySelector('#app .top')) { const w = Math.max(0, 1100 - (performance.now() - t0)); setTimeout(hide, w); return true; } };
+    const mo = new MutationObserver(() => { if (check()) mo.disconnect(); });
+    mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+    setTimeout(hide, 8000);
+    check();
+  }
+})();
 // ======================= REAL EDITION (Appwrite): store =======================
 // Same collections and same app code as the demo. Every record is one Appwrite document: { data: <the record as JSON>, ua, ub }.
 // ua/ub hold the two user ids a record is about (friend requests, invites), so a player only downloads their own.
@@ -4877,7 +5252,7 @@ S.resync = async function (col, id) {
 };
 // ======================= REAL EDITION (Appwrite): accounts =======================
 // Players: Student ID + password (Appwrite Auth, stored as <studentId>@uugc-players.club). Committee: real Appwrite accounts with the "admin" label, username + password, then a 6-digit code screen.
-const FB_MAIL = '@uugc-players.club', AW_ADMIN_MAIL = '@uugc-admin.club', ADMIN_PHONE_MASK = '016148***58', AKEY = 'uugc-aw-code';
+const FB_MAIL = '@uugc-players.club', AW_ADMIN_MAIL = '@uugc-admin.club', ADMIN_PHONE_MASK = '01********5', AKEY = 'uugc-aw-code';
 const ADMIN_CODES = ['a696150dc7e0cfa9331a7388f0a91a1a6a758a567123efd28f43e1b36e34eda8', '79de2d491088b2713acef48d47127c22449998d573a3d15369e0b958a2acffd7']; // SHA-256 of "uugc|code|<code>"
 async function sha256Hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
 setSession = function (id) { SESSION.userId = id; notify(); };
@@ -5029,8 +5404,8 @@ ACT.admincode = user => {
   closeModals();
   let done = false;
   modal({
-    title: 'Enter the 6-digit code', sub: `A 6-digit code was sent to <b class="mono">${ADMIN_PHONE_MASK}</b>.`, submit: 'Log in', cancel: 'Cancel',
-    body: `<div class="col">${fld('6-digit code', inp('code', '', { attrs: 'inputmode="numeric" maxlength="6" autocomplete="one-time-code"' }), { id: 'f-code' })}</div>`,
+    title: 'Enter the code', sub: `A 5-digit code was sent to <b class="mono">${ADMIN_PHONE_MASK}</b>.`, submit: 'Log in', cancel: 'Cancel',
+    body: `<div class="col">${fld('Code', inp('code', '', { attrs: 'inputmode="numeric" maxlength="6" autocomplete="one-time-code"' }), { id: 'f-code' })}</div>`,
     onClose: () => { if (!done) awNoSession(); },
     onSubmit: async f => {
       let ok = false; try { ok = ADMIN_CODES.includes(await sha256Hex('uugc|code|' + String(f.code || '').trim())); } catch (e) { return 'This browser cannot check the code.'; }
@@ -5041,7 +5416,15 @@ ACT.admincode = user => {
     },
   });
 };
-footExtra = function () { return ENV.admin ? '' : '<div><button type="button" class="linkbtn" data-act="adminlogin">Committee login</button></div>'; };
+ACT.adminTry = async (un, pw) => {
+  if (!/^[a-z0-9._-]{3,40}$/.test(un)) return 'Wrong Student ID or password.';
+  await awNoSession();
+  try { await AWX.account.createEmailPasswordSession(un + AW_ADMIN_MAIL, pw); } catch (e) { return (e.code | 0) === 401 ? 'Wrong Student ID or password.' : authMsg(e); }
+  let user; try { user = await AWX.account.get(); } catch (e) { return authMsg(e); }
+  if (!(user.labels || []).includes('admin')) { await awNoSession(); return 'Wrong Student ID or password.'; }
+  ACT.admincode(user); return false;
+};
+footExtra = function () { return ''; };   // no visible admin link: committee members use the normal login box
 
 // ---- committee tools on player accounts (the admin-tools function changes the login; then we update the documents) ----
 adminResetPassword = async function (u) {

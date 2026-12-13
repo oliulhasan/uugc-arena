@@ -2463,7 +2463,7 @@ ACT.resetdemo = async () => {
 function footExtra() { return ''; }
 const foot = () => {
   const s = S.settings();
-  return `<footer class="foot"><div class="wrap"><div class="fbrand">${logoSvg(30)}<div class="ftxt"><b>UUGC ARENA</b><small>Uttara University Gaming Club</small></div></div><div class="fold"><b>UUGC ARENA</b> · ${esc(s.clubName)}<br>${ENV.hosted && ENV.club && !ENV.admin ? `<button class="shld" data-act="adminlogin" aria-label="Committee">${ic('shield', 13)}</button>` : ''}<span class="muted">উত্তরা ইউনিভার্সিটি গেমিং ক্লাব</span></div>${s.contact ? `<div>Contact <span class="mono">${esc(s.contact)}</span></div>` : ''}${footExtra()}</div></footer>`;
+  return `<footer class="foot"><div class="wrap"><div class="fbrand">${logoSvg(30)}<div class="ftxt"><b>UUGC ARENA</b><small>Uttara University Gaming Club</small></div></div><div class="fold"><b>UUGC ARENA</b> · ${esc(s.clubName)}<br><span class="muted">উত্তরা ইউনিভার্সিটি গেমিং ক্লাব</span></div>${s.contact ? `<div>Contact <span class="mono">${esc(s.contact)}</span></div>` : ''}${footExtra()}</div></footer>`;
 };
 
 // phones: tables become stacked cards, so every cell needs its column name

@@ -2,11 +2,11 @@
 <title>UUGC ARENA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#08192b">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="UUGC Arena">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect x=%276%27 y=%276%27 width=%2728%27 height=%2728%27 rx=%278%27 transform=%27rotate(45 20 20)%27 fill=%27%23c8ff3d%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -712,7 +712,7 @@ html.fly .top .brand .logo{opacity:0}
 
 /* ===== ticket clips ===== */
 .ticket:has(.tk-stub.has-clip){grid-template-columns:minmax(0,1fr) auto}
-.ticket .tk-stub.has-clip{grid-column:1/-1;aspect-ratio:16/10;padding:0;overflow:hidden;display:block;background:#0b1d33;border-bottom:1px solid rgba(255,255,255,.14)}
+.ticket .tk-stub.has-clip{grid-column:1/-1;aspect-ratio:1611/976;padding:0;overflow:hidden;display:block;background:#0b1d33;border-bottom:1px solid rgba(255,255,255,.14)}
 .tk-stub.has-clip::after{display:none}
 .tk-poster,.tk-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .tk-vid{opacity:0;transition:opacity .25s;background:transparent}
@@ -770,6 +770,145 @@ html.fly .top .brand .logo{opacity:0}
 .gt figcaption em{font:600 10.5px/1 system-ui;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#8fd0ff}
 @media (min-width:760px){.gal2{grid-template-columns:repeat(3,minmax(0,1fr))}.gt{aspect-ratio:1}.gt.feat{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}}
 .lb-cap{margin-top:14px;font-size:14px;line-height:1.7;max-height:34vh;overflow:auto}
+
+/* ===== glass skin on every uploaded picture + the photo effects (admin picks one per photo) ===== */
+x-fx{display:block}
+x-fx.glass,x-fx.fxo{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+x-fx.glass{z-index:1;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.07) 26%,rgba(255,255,255,0) 52%,rgba(120,185,255,.16) 100%);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.62),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -16px 30px -20px rgba(70,150,255,.5)}
+x-fx.glass::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:38%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-160%) skewX(-16deg);animation:fxa-glint 8s ease-in-out infinite}
+@keyframes fxa-glint{0%,62%{transform:translateX(-160%) skewX(-16deg)}100%{transform:translateX(420%) skewX(-16deg)}}
+.tk-cover,.dcover,.champ .ph,.poster,.gt,.tk-stub.has-clip{position:relative}
+.tk-cover img,.dcover img,.poster img,.gt img,.tk-poster,.champ .ph.has{filter:saturate(1.07) contrast(1.03)}
+.gt figcaption{z-index:2}
+.av{position:relative}
+.av:has(img)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0) 46%,rgba(120,185,255,.14));box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.24)}
+
+x-fx.fxo{z-index:1;overflow:hidden;mix-blend-mode:screen}
+x-fx.fxo::before,x-fx.fxo::after{content:"";position:absolute;pointer-events:none}
+
+/* glows: a colour breathes at the edges and a soft shine crosses the photo */
+x-fx.fx-goldglow{--gc:255,200,70}x-fx.fx-greenglow{--gc:70,230,120}x-fx.fx-orangeglow{--gc:255,140,40}x-fx.fx-blueglow{--gc:50,110,255}x-fx.fx-purpleglow{--gc:160,80,255}x-fx.fx-skyglow{--gc:110,210,255}x-fx.fx-creamglow{--gc:255,236,200}x-fx.fx-silverglow{--gc:215,225,240}x-fx.fx-redglow{--gc:255,50,60}
+x-fx[class*="glow"]{animation:fxa-pulse 2.8s ease-in-out infinite;box-shadow:inset 0 0 34px 8px rgba(var(--gc),.75),inset 0 0 90px 10px rgba(var(--gc),.32);background:radial-gradient(ellipse at 50% 118%,rgba(var(--gc),.42),transparent 62%)}
+x-fx[class*="glow"]::after{top:-20%;bottom:-20%;left:0;width:34%;background:linear-gradient(100deg,transparent,rgba(var(--gc),.5),transparent);transform:translateX(-150%) skewX(-18deg);animation:fxa-sweep 4.4s ease-in-out infinite}
+@keyframes fxa-pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes fxa-sweep{0%,50%{transform:translateX(-150%) skewX(-18deg)}100%{transform:translateX(430%) skewX(-18deg)}}
+
+/* flashes */
+x-fx.fx-flash,x-fx.fx-whiteflash,x-fx.fx-goldflash,x-fx.fx-fireflash,x-fx.fx-blackflash{opacity:0;animation:fxa-flash 3.4s linear infinite}
+x-fx.fx-flash{background:radial-gradient(circle at 50% 40%,#fff,rgba(190,225,255,.75) 55%,rgba(120,180,255,.3))}
+x-fx.fx-whiteflash{background:#fff}
+x-fx.fx-goldflash{background:radial-gradient(circle at 50% 45%,#fff3c0,#ffc93c 60%,#e08a00)}
+x-fx.fx-fireflash{background:radial-gradient(circle at 50% 72%,#fff0a0,#ff8a1f 45%,#e02a00 88%)}
+x-fx.fx-blackflash{background:#000;mix-blend-mode:normal;animation-name:fxa-bflash}
+@keyframes fxa-flash{0%,84%,100%{opacity:0}87%{opacity:.9}90%{opacity:.12}92%{opacity:.7}96%{opacity:0}}
+@keyframes fxa-bflash{0%,84%,100%{opacity:0}87%{opacity:.78}90%{opacity:.1}92%{opacity:.6}96%{opacity:0}}
+
+/* disco: coloured light beams turn over the photo */
+x-fx.fx-disco{opacity:.85}
+x-fx.fx-disco::before{inset:-60%;background:conic-gradient(from 0deg,rgba(255,0,140,.42),transparent 11%,rgba(0,205,255,.42) 25%,transparent 36%,rgba(255,225,0,.4) 50%,transparent 61%,rgba(150,0,255,.42) 75%,transparent 86%,rgba(255,0,140,.42));animation:fxa-spin 7s linear infinite}
+x-fx.fx-disco::after{inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.12),transparent 70%);animation:fxa-pulse 1.2s ease-in-out infinite}
+@keyframes fxa-spin{to{transform:rotate(360deg)}}
+
+/* vibe */
+x-fx.fx-vhs{mix-blend-mode:normal;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 3px 4px)}
+x-fx.fx-vhs::before{inset:-10%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.3 -.25'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.32;mix-blend-mode:overlay;animation:fxa-noise .5s steps(5) infinite}
+x-fx.fx-vhs::after{left:0;right:0;top:0;height:12%;background:linear-gradient(transparent,rgba(255,255,255,.24),transparent);animation:fxa-tear 4.6s linear infinite}
+@keyframes fxa-noise{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+@keyframes fxa-tear{0%{transform:translateY(-120%)}100%{transform:translateY(900%)}}
+x-fx.fx-retro{mix-blend-mode:normal;background:linear-gradient(180deg,rgba(255,170,70,.15),rgba(70,90,255,.15)),repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 3px,rgba(0,0,0,.14) 3px 4px);box-shadow:inset 3px 0 0 rgba(255,0,70,.2),inset -3px 0 0 rgba(0,210,255,.2)}
+x-fx.fx-retro::before{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.3 -.25'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.16;mix-blend-mode:overlay;animation:fxa-noise .7s steps(4) infinite}
+x-fx.fx-retro::after{left:0;right:0;top:0;height:5%;background:rgba(255,255,255,.2);animation:fxa-tear 6s linear infinite;animation-delay:-2s}
+x-fx.fx-flare::before{top:-30%;bottom:-30%;left:0;width:55%;background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.85),rgba(255,222,150,.4) 34%,transparent 68%);transform:translateX(-120%) skewX(-18deg);animation:fxa-flare 4.8s ease-in-out infinite}
+x-fx.fx-flare::after{left:0;right:0;top:46%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.9),transparent);opacity:0;animation:fxa-streak 4.8s ease-in-out infinite}
+@keyframes fxa-flare{0%,15%{transform:translateX(-120%) skewX(-18deg);opacity:0}30%{opacity:1}85%,100%{transform:translateX(260%) skewX(-18deg);opacity:0}}
+@keyframes fxa-streak{0%,25%{opacity:0}45%{opacity:.9}70%,100%{opacity:0}}
+x-fx.fx-glitter::before{inset:0;background:radial-gradient(circle at 44% 22%,#fff 0,#fff 1.6px,transparent 2.8px),radial-gradient(circle at 9% 12%,#ffe9a8 0,#ffe9a8 2.0px,transparent 3.2px),radial-gradient(circle at 15% 49%,#bfe3ff 0,#bfe3ff 1.8px,transparent 3.0px),radial-gradient(circle at 67% 30%,#fff 0,#fff 1.2px,transparent 2.4px),radial-gradient(circle at 58% 56%,#ffe9a8 0,#ffe9a8 1.3px,transparent 2.5px),radial-gradient(circle at 14% 73%,#bfe3ff 0,#bfe3ff 1.6px,transparent 2.8px),radial-gradient(circle at 75% 18%,#fff 0,#fff 2.1px,transparent 3.3px),radial-gradient(circle at 83% 83%,#ffe9a8 0,#ffe9a8 1.8px,transparent 3.0px),radial-gradient(circle at 10% 76%,#bfe3ff 0,#bfe3ff 1.8px,transparent 3.0px),radial-gradient(circle at 9% 31%,#fff 0,#fff 1.2px,transparent 2.4px),radial-gradient(circle at 20% 40%,#ffe9a8 0,#ffe9a8 1.6px,transparent 2.8px),radial-gradient(circle at 72% 18%,#bfe3ff 0,#bfe3ff 1.8px,transparent 3.0px),radial-gradient(circle at 74% 90%,#fff 0,#fff 1.4px,transparent 2.5999999999999996px),radial-gradient(circle at 77% 76%,#ffe9a8 0,#ffe9a8 1.8px,transparent 3.0px),radial-gradient(circle at 50% 15%,#bfe3ff 0,#bfe3ff 1.7px,transparent 2.9px),radial-gradient(circle at 11% 75%,#fff 0,#fff 1.3px,transparent 2.5px);animation:fxa-twinkle 1.7s ease-in-out infinite}
+x-fx.fx-glitter::after{inset:0;background:radial-gradient(circle at 29% 66%,#fff 0,#fff 2.0px,transparent 3.2px),radial-gradient(circle at 57% 43%,#ffd1f0 0,#ffd1f0 1.8px,transparent 3.0px),radial-gradient(circle at 61% 49%,#fff3b0 0,#fff3b0 1.6px,transparent 2.8px),radial-gradient(circle at 26% 92%,#fff 0,#fff 2.1px,transparent 3.3px),radial-gradient(circle at 13% 76%,#ffd1f0 0,#ffd1f0 1.6px,transparent 2.8px),radial-gradient(circle at 66% 46%,#fff3b0 0,#fff3b0 2.1px,transparent 3.3px),radial-gradient(circle at 39% 80%,#fff 0,#fff 2.4px,transparent 3.5999999999999996px),radial-gradient(circle at 18% 68%,#ffd1f0 0,#ffd1f0 1.7px,transparent 2.9px),radial-gradient(circle at 46% 22%,#fff3b0 0,#fff3b0 2.3px,transparent 3.5px),radial-gradient(circle at 56% 8%,#fff 0,#fff 2.4px,transparent 3.5999999999999996px),radial-gradient(circle at 12% 74%,#ffd1f0 0,#ffd1f0 1.9px,transparent 3.0999999999999996px),radial-gradient(circle at 43% 46%,#fff3b0 0,#fff3b0 2.0px,transparent 3.2px),radial-gradient(circle at 79% 66%,#fff 0,#fff 1.9px,transparent 3.0999999999999996px),radial-gradient(circle at 61% 11%,#ffd1f0 0,#ffd1f0 2.2px,transparent 3.4000000000000004px),radial-gradient(circle at 37% 63%,#fff3b0 0,#fff3b0 2.0px,transparent 3.2px),radial-gradient(circle at 11% 10%,#fff 0,#fff 2.1px,transparent 3.3px);animation:fxa-twinkle 2.3s ease-in-out -.9s infinite}
+@keyframes fxa-twinkle{0%,100%{opacity:.1}50%{opacity:1}}
+x-fx.fx-snow::before{left:0;right:0;top:-100%;height:200%;background-image:radial-gradient(circle at 42% 85%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 2.4px,transparent 3.5999999999999996px),radial-gradient(circle at 90% 60%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 1.8px,transparent 3.0px),radial-gradient(circle at 52% 88%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 1.9px,transparent 3.0999999999999996px),radial-gradient(circle at 62% 48%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 1.5px,transparent 2.7px),radial-gradient(circle at 17% 66%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 1.3px,transparent 2.5px),radial-gradient(circle at 39% 19%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 2.7px,transparent 3.9000000000000004px),radial-gradient(circle at 53% 53%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 3.0px,transparent 4.2px),radial-gradient(circle at 66% 13%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 1.5px,transparent 2.7px),radial-gradient(circle at 54% 73%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 1.8px,transparent 3.0px),radial-gradient(circle at 20% 58%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 2.9px,transparent 4.1px),radial-gradient(circle at 38% 93%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 2.0px,transparent 3.2px),radial-gradient(circle at 48% 90%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 3.0px,transparent 4.2px),radial-gradient(circle at 32% 22%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 1.4px,transparent 2.5999999999999996px),radial-gradient(circle at 22% 32%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 2.5px,transparent 3.7px),radial-gradient(circle at 4% 65%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 2.9px,transparent 4.1px),radial-gradient(circle at 26% 36%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 1.8px,transparent 3.0px),radial-gradient(circle at 21% 56%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 2.3px,transparent 3.5px),radial-gradient(circle at 81% 75%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 1.8px,transparent 3.0px),radial-gradient(circle at 19% 91%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 2.9px,transparent 4.1px),radial-gradient(circle at 82% 86%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 2.6px,transparent 3.8px),radial-gradient(circle at 9% 61%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 3.0px,transparent 4.2px),radial-gradient(circle at 90% 74%,rgba(235,245,255,.8) 0,rgba(235,245,255,.8) 2.0px,transparent 3.2px);background-size:100% 50%;animation:fxa-fall 7s linear infinite}
+x-fx.fx-snow::after{left:0;right:0;top:-100%;height:200%;background-image:radial-gradient(circle at 54% 53%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 2.2px,transparent 3.4000000000000004px),radial-gradient(circle at 84% 54%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 2.1px,transparent 3.3px),radial-gradient(circle at 11% 29%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 2.9px,transparent 4.1px),radial-gradient(circle at 17% 46%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 3.2px,transparent 4.4px),radial-gradient(circle at 16% 3%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 3.1px,transparent 4.3px),radial-gradient(circle at 71% 15%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 3.9px,transparent 5.1px),radial-gradient(circle at 81% 6%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 2.1px,transparent 3.3px),radial-gradient(circle at 29% 81%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 2.8px,transparent 4.0px),radial-gradient(circle at 84% 35%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 3.9px,transparent 5.1px),radial-gradient(circle at 80% 49%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 2.9px,transparent 4.1px),radial-gradient(circle at 17% 65%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 4.0px,transparent 5.2px),radial-gradient(circle at 62% 64%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 3.0px,transparent 4.2px),radial-gradient(circle at 13% 21%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 2.2px,transparent 3.4000000000000004px),radial-gradient(circle at 46% 97%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 2.5px,transparent 3.7px);background-size:100% 50%;animation:fxa-fall 11s linear -4s infinite}
+@keyframes fxa-fall{to{transform:translateY(50%)}}
+x-fx.fx-confetti::before{left:0;right:0;top:-100%;height:200%;background-image:radial-gradient(circle at 91% 23%,#ff4d6d 0,#ff4d6d 3.2px,transparent 4.4px),radial-gradient(circle at 29% 70%,#ffd23f 0,#ffd23f 3.0px,transparent 4.2px),radial-gradient(circle at 91% 72%,#3ddc97 0,#3ddc97 3.9px,transparent 5.1px),radial-gradient(circle at 70% 41%,#4cc9f0 0,#4cc9f0 4.0px,transparent 5.2px),radial-gradient(circle at 14% 92%,#b388ff 0,#b388ff 3.8px,transparent 5.0px),radial-gradient(circle at 69% 49%,#ff9f1c 0,#ff9f1c 3.9px,transparent 5.1px),radial-gradient(circle at 48% 31%,#ff4d6d 0,#ff4d6d 3.3px,transparent 4.5px),radial-gradient(circle at 67% 45%,#ffd23f 0,#ffd23f 3.4px,transparent 4.6px),radial-gradient(circle at 81% 27%,#3ddc97 0,#3ddc97 3.7px,transparent 4.9px),radial-gradient(circle at 54% 97%,#4cc9f0 0,#4cc9f0 3.7px,transparent 4.9px),radial-gradient(circle at 28% 69%,#b388ff 0,#b388ff 3.2px,transparent 4.4px),radial-gradient(circle at 96% 6%,#ff9f1c 0,#ff9f1c 4.0px,transparent 5.2px),radial-gradient(circle at 38% 63%,#ff4d6d 0,#ff4d6d 2.8px,transparent 4.0px),radial-gradient(circle at 91% 80%,#ffd23f 0,#ffd23f 3.9px,transparent 5.1px),radial-gradient(circle at 60% 95%,#3ddc97 0,#3ddc97 4.0px,transparent 5.2px),radial-gradient(circle at 49% 13%,#4cc9f0 0,#4cc9f0 2.8px,transparent 4.0px),radial-gradient(circle at 32% 63%,#b388ff 0,#b388ff 2.7px,transparent 3.9000000000000004px),radial-gradient(circle at 29% 64%,#ff9f1c 0,#ff9f1c 3.4px,transparent 4.6px),radial-gradient(circle at 81% 3%,#ff4d6d 0,#ff4d6d 3.2px,transparent 4.4px),radial-gradient(circle at 86% 47%,#ffd23f 0,#ffd23f 3.7px,transparent 4.9px),radial-gradient(circle at 13% 87%,#3ddc97 0,#3ddc97 2.6px,transparent 3.8px),radial-gradient(circle at 52% 94%,#4cc9f0 0,#4cc9f0 3.6px,transparent 4.8px),radial-gradient(circle at 64% 25%,#b388ff 0,#b388ff 3.1px,transparent 4.3px),radial-gradient(circle at 84% 45%,#ff9f1c 0,#ff9f1c 2.5px,transparent 3.7px),radial-gradient(circle at 95% 53%,#ff4d6d 0,#ff4d6d 3.1px,transparent 4.3px),radial-gradient(circle at 13% 95%,#ffd23f 0,#ffd23f 2.7px,transparent 3.9000000000000004px);background-size:100% 50%;animation:fxa-fall 6.5s linear infinite}
+x-fx.fx-confetti::after{inset:0;background:radial-gradient(circle at 19% 6%,#fff 0,#fff 1.1px,transparent 2.3px),radial-gradient(circle at 62% 86%,#ffe9a8 0,#ffe9a8 1.1px,transparent 2.3px),radial-gradient(circle at 79% 63%,#fff 0,#fff 1.5px,transparent 2.7px),radial-gradient(circle at 47% 22%,#ffe9a8 0,#ffe9a8 1.4px,transparent 2.5999999999999996px),radial-gradient(circle at 19% 5%,#fff 0,#fff 1.0px,transparent 2.2px),radial-gradient(circle at 95% 86%,#ffe9a8 0,#ffe9a8 1.1px,transparent 2.3px),radial-gradient(circle at 20% 58%,#fff 0,#fff 1.8px,transparent 3.0px),radial-gradient(circle at 27% 30%,#ffe9a8 0,#ffe9a8 1.0px,transparent 2.2px),radial-gradient(circle at 30% 40%,#fff 0,#fff 1.4px,transparent 2.5999999999999996px),radial-gradient(circle at 78% 44%,#ffe9a8 0,#ffe9a8 1.2px,transparent 2.4px);animation:fxa-twinkle 1.4s ease-in-out infinite}
+x-fx.fx-fireworks::before,x-fx.fx-fireworks::after{width:54%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--bc) 0 3deg,transparent 3deg 22deg);-webkit-mask:radial-gradient(circle,transparent 16%,#000 17%,#000 60%,transparent 62%);mask:radial-gradient(circle,transparent 16%,#000 17%,#000 60%,transparent 62%);opacity:0;animation:fxa-burst 3.2s ease-out infinite}
+x-fx.fx-fireworks::before{--bc:#ffd23f;left:30%;top:36%}
+x-fx.fx-fireworks::after{--bc:#ff5d8f;left:72%;top:46%;animation-delay:-1.5s;width:46%}
+@keyframes fxa-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}12%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+
+/* light */
+x-fx.fx-frost{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0) 38%,rgba(225,243,255,.5) 100%);box-shadow:inset 0 0 42px 8px rgba(220,240,255,.55);animation:fxa-pulse 5s ease-in-out infinite}
+x-fx.fx-frost::before{inset:0;background:radial-gradient(circle at 24% 30%,rgba(255,255,255,.5),transparent 22%),radial-gradient(circle at 78% 70%,rgba(200,235,255,.45),transparent 26%);animation:fxa-pulse 3.4s ease-in-out -1s infinite}
+x-fx.fx-water::before{inset:-25% -50%;background:repeating-radial-gradient(ellipse at 30% 62%,rgba(160,215,255,0) 0 16px,rgba(200,235,255,.26) 18px 20px,rgba(160,215,255,0) 22px 38px);animation:fxa-water 8s ease-in-out infinite alternate}
+x-fx.fx-water::after{inset:0;background:linear-gradient(180deg,transparent 40%,rgba(120,190,255,.22));animation:fxa-pulse 4s ease-in-out infinite}
+@keyframes fxa-water{0%{transform:translateX(-6%) scale(1)}100%{transform:translateX(6%) scale(1.18)}}
+x-fx.fx-scan::before{left:0;right:0;top:0;height:22%;background:linear-gradient(transparent,rgba(110,225,255,.6),transparent);animation:fxa-scan 3s linear infinite}
+x-fx.fx-scan::after{inset:0;background:repeating-linear-gradient(0deg,rgba(110,225,255,.07) 0 2px,transparent 2px 5px)}
+@keyframes fxa-scan{0%{transform:translateY(-110%)}100%{transform:translateY(480%)}}
+x-fx.fx-shock::before,x-fx.fx-shock::after{left:50%;top:50%;width:34%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 14px rgba(150,210,255,.9),inset 0 0 14px rgba(150,210,255,.6);opacity:0;animation:fxa-shock 2.6s ease-out infinite}
+x-fx.fx-shock::after{animation-delay:-1.3s}
+@keyframes fxa-shock{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}10%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(5.5)}}
+x-fx.fx-electric::before,x-fx.fx-electric::after,x-fx.fx-discharge::before,x-fx.fx-discharge::after{top:0;bottom:0;width:22%;background-size:100% 100%;background-repeat:no-repeat;opacity:0;animation:fxa-zap 2.2s steps(1) infinite}
+x-fx.fx-electric::before{left:16%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 200' preserveAspectRatio='none'%3E%3Cpath d='M34 0 L22 52 L38 56 L16 118 L30 122 L8 200' fill='none' stroke='%23fff6b0' stroke-width='2.4' stroke-linejoin='bevel'/%3E%3Cpath d='M30 122 L46 150 L38 152 L52 184' fill='none' stroke='%23fff6b0' stroke-width='1.6'/%3E%3C/svg%3E");filter:drop-shadow(0 0 5px #ffd84a)}
+x-fx.fx-electric::after{left:64%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 200' preserveAspectRatio='none'%3E%3Cpath d='M34 0 L22 52 L38 56 L16 118 L30 122 L8 200' fill='none' stroke='%23fff6b0' stroke-width='2.4' stroke-linejoin='bevel'/%3E%3Cpath d='M30 122 L46 150 L38 152 L52 184' fill='none' stroke='%23fff6b0' stroke-width='1.6'/%3E%3C/svg%3E");filter:drop-shadow(0 0 5px #ffd84a);transform:scaleX(-1);animation-delay:-1.1s}
+x-fx.fx-discharge{background:radial-gradient(ellipse at 50% 50%,rgba(60,120,255,.16),transparent 70%)}
+x-fx.fx-discharge::before{left:12%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 200' preserveAspectRatio='none'%3E%3Cpath d='M34 0 L22 52 L38 56 L16 118 L30 122 L8 200' fill='none' stroke='%23bfe3ff' stroke-width='2.4' stroke-linejoin='bevel'/%3E%3Cpath d='M30 122 L46 150 L38 152 L52 184' fill='none' stroke='%23bfe3ff' stroke-width='1.6'/%3E%3C/svg%3E");filter:drop-shadow(0 0 6px #2f7bff) drop-shadow(0 0 12px #2f7bff)}
+x-fx.fx-discharge::after{left:68%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 200' preserveAspectRatio='none'%3E%3Cpath d='M34 0 L22 52 L38 56 L16 118 L30 122 L8 200' fill='none' stroke='%23bfe3ff' stroke-width='2.4' stroke-linejoin='bevel'/%3E%3Cpath d='M30 122 L46 150 L38 152 L52 184' fill='none' stroke='%23bfe3ff' stroke-width='1.6'/%3E%3C/svg%3E");filter:drop-shadow(0 0 6px #2f7bff) drop-shadow(0 0 12px #2f7bff);transform:scaleX(-1);animation-delay:-.7s}
+@keyframes fxa-zap{0%,100%{opacity:0}6%{opacity:1}9%{opacity:.2}12%{opacity:.95}16%{opacity:0}58%{opacity:0}60%{opacity:.9}63%{opacity:0}}
+
+/* effect picker preview in the admin form */
+.fxprev{position:relative;height:112px;border-radius:18px;overflow:hidden;margin-top:10px;isolation:isolate}
+.fxp-bg{position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#2f6fd0,#0a2447 60%,#06142b);}
+.fxp-slot{position:absolute;inset:0;display:block;border-radius:inherit}
+@media (prefers-reduced-motion:reduce){x-fx.glass::after,x-fx.fxo,x-fx.fxo::before,x-fx.fxo::after{animation:none!important}}
+
+/* ===== WC: world class set (fire embers, rising smoke, eFootball stadium, aurora, holo foil, neon frame, light leaks, meteors) ===== */
+x-fx.fx-embers{background:radial-gradient(ellipse at 50% 114%,rgba(255,110,20,.6),rgba(255,60,0,.2) 42%,transparent 68%);animation:fxa-flick 2.1s linear infinite}
+x-fx.fx-embers::before,x-fx.fx-embers::after{left:0;right:0;top:0;height:200%;background-size:100% 50%;filter:drop-shadow(0 0 3px rgba(255,140,30,.95));animation:fxa-rise 5.5s linear infinite}
+x-fx.fx-embers::before{background-image:radial-gradient(circle at 56% 19%,#ffb347 0,#ffb347 1.4px,transparent 2.5999999999999996px),radial-gradient(circle at 97% 48%,#ff7a1a 0,#ff7a1a 2.8px,transparent 4.0px),radial-gradient(circle at 87% 77%,#ffe08a 0,#ffe08a 2.7px,transparent 3.9000000000000004px),radial-gradient(circle at 69% 56%,#ff5a00 0,#ff5a00 2.7px,transparent 3.9000000000000004px),radial-gradient(circle at 67% 19%,#ffb347 0,#ffb347 2.2px,transparent 3.4000000000000004px),radial-gradient(circle at 70% 68%,#ff7a1a 0,#ff7a1a 1.3px,transparent 2.5px),radial-gradient(circle at 59% 26%,#ffe08a 0,#ffe08a 2.3px,transparent 3.5px),radial-gradient(circle at 22% 25%,#ff5a00 0,#ff5a00 1.5px,transparent 2.7px),radial-gradient(circle at 82% 95%,#ffb347 0,#ffb347 1.5px,transparent 2.7px),radial-gradient(circle at 10% 44%,#ff7a1a 0,#ff7a1a 2.5px,transparent 3.7px),radial-gradient(circle at 70% 74%,#ffe08a 0,#ffe08a 2.1px,transparent 3.3px),radial-gradient(circle at 16% 74%,#ff5a00 0,#ff5a00 1.4px,transparent 2.5999999999999996px),radial-gradient(circle at 27% 38%,#ffb347 0,#ffb347 1.4px,transparent 2.5999999999999996px),radial-gradient(circle at 15% 67%,#ff7a1a 0,#ff7a1a 2.1px,transparent 3.3px),radial-gradient(circle at 6% 11%,#ffe08a 0,#ffe08a 2.1px,transparent 3.3px),radial-gradient(circle at 81% 67%,#ff5a00 0,#ff5a00 2.3px,transparent 3.5px),radial-gradient(circle at 28% 91%,#ffb347 0,#ffb347 1.8px,transparent 3.0px),radial-gradient(circle at 68% 71%,#ff7a1a 0,#ff7a1a 2.7px,transparent 3.9000000000000004px),radial-gradient(circle at 67% 34%,#ffe08a 0,#ffe08a 2.5px,transparent 3.7px),radial-gradient(circle at 36% 74%,#ff5a00 0,#ff5a00 2.8px,transparent 4.0px),radial-gradient(circle at 28% 60%,#ffb347 0,#ffb347 1.5px,transparent 2.7px),radial-gradient(circle at 18% 53%,#ff7a1a 0,#ff7a1a 2.1px,transparent 3.3px),radial-gradient(circle at 12% 88%,#ffe08a 0,#ffe08a 1.7px,transparent 2.9px),radial-gradient(circle at 12% 30%,#ff5a00 0,#ff5a00 2.4px,transparent 3.5999999999999996px)}
+x-fx.fx-embers::after{background-image:radial-gradient(circle at 18% 22%,#ffcf70 0,#ffcf70 3.5px,transparent 4.7px),radial-gradient(circle at 85% 87%,#ff8a1f 0,#ff8a1f 2.3px,transparent 3.5px),radial-gradient(circle at 35% 20%,#fff0b0 0,#fff0b0 3.5px,transparent 4.7px),radial-gradient(circle at 31% 15%,#ffcf70 0,#ffcf70 2.4px,transparent 3.5999999999999996px),radial-gradient(circle at 65% 23%,#ff8a1f 0,#ff8a1f 3.6px,transparent 4.8px),radial-gradient(circle at 31% 23%,#fff0b0 0,#fff0b0 3.0px,transparent 4.2px),radial-gradient(circle at 68% 54%,#ffcf70 0,#ffcf70 2.3px,transparent 3.5px),radial-gradient(circle at 28% 48%,#ff8a1f 0,#ff8a1f 2.2px,transparent 3.4000000000000004px),radial-gradient(circle at 95% 49%,#fff0b0 0,#fff0b0 1.6px,transparent 2.8px),radial-gradient(circle at 73% 61%,#ffcf70 0,#ffcf70 2.5px,transparent 3.7px),radial-gradient(circle at 5% 52%,#ff8a1f 0,#ff8a1f 2.3px,transparent 3.5px),radial-gradient(circle at 82% 40%,#fff0b0 0,#fff0b0 2.6px,transparent 3.8px),radial-gradient(circle at 11% 17%,#ffcf70 0,#ffcf70 3.6px,transparent 4.8px),radial-gradient(circle at 32% 16%,#ff8a1f 0,#ff8a1f 1.8px,transparent 3.0px),radial-gradient(circle at 37% 8%,#fff0b0 0,#fff0b0 3.4px,transparent 4.6px),radial-gradient(circle at 26% 37%,#ffcf70 0,#ffcf70 3.1px,transparent 4.3px);animation-duration:8.5s;animation-delay:-3s}
+@keyframes fxa-rise{0%{transform:translate(0,0)}50%{transform:translate(2.5%,-25%)}100%{transform:translate(0,-50%)}}
+@keyframes fxa-flick{0%,100%{opacity:.85}12%{opacity:1}27%{opacity:.7}41%{opacity:.98}58%{opacity:.75}79%{opacity:1}}
+x-fx.fx-smoke{background:linear-gradient(0deg,rgba(40,40,52,.38),transparent 55%)}
+x-fx.fx-smoke::before,x-fx.fx-smoke::after{left:-10%;right:-10%;top:0;height:200%;background-size:100% 50%;animation:fxa-smoke 16s linear infinite}
+x-fx.fx-smoke::before{background-image:radial-gradient(ellipse 26% 13% at 24% 70%,rgba(205,208,222,.34),transparent 72%),radial-gradient(ellipse 30% 15% at 72% 38%,rgba(190,194,210,.3),transparent 72%),radial-gradient(ellipse 22% 11% at 48% 92%,rgba(215,218,230,.3),transparent 72%),radial-gradient(ellipse 20% 10% at 86% 80%,rgba(200,204,218,.26),transparent 72%)}
+x-fx.fx-smoke::after{background-image:radial-gradient(ellipse 28% 14% at 60% 62%,rgba(210,214,226,.28),transparent 72%),radial-gradient(ellipse 24% 12% at 18% 28%,rgba(195,199,214,.28),transparent 72%),radial-gradient(ellipse 18% 9% at 80% 12%,rgba(205,208,222,.24),transparent 72%);animation-duration:23s;animation-delay:-9s}
+@keyframes fxa-smoke{0%{transform:translate(-3%,0)}50%{transform:translate(3%,-25%)}100%{transform:translate(-3%,-50%)}}
+x-fx.fx-pitch{background:radial-gradient(ellipse at 50% 124%,rgba(70,230,120,.5),transparent 62%)}
+x-fx.fx-pitch::before,x-fx.fx-pitch::after{top:-12%;left:-6%;width:62%;height:135%;background:radial-gradient(circle at 18% 6%,#fff 0,rgba(255,255,220,.9) 2%,transparent 9%),linear-gradient(180deg,rgba(255,255,225,.5),rgba(255,255,225,.12) 55%,transparent 88%);clip-path:polygon(10% 0,24% 0,100% 100%,36% 100%);transform-origin:17% 0;animation:fxa-beam 5.2s ease-in-out infinite alternate}
+x-fx.fx-pitch::after{left:auto;right:-6%;transform:scaleX(-1);animation-delay:-2.6s}
+@keyframes fxa-beam{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}
+x-fx.fx-aurora::before,x-fx.fx-aurora::after{inset:-30%;background:linear-gradient(115deg,transparent 18%,rgba(60,255,170,.5) 36%,rgba(60,160,255,.45) 52%,rgba(170,90,255,.45) 68%,transparent 84%);-webkit-mask:linear-gradient(180deg,#000,transparent 88%);mask:linear-gradient(180deg,#000,transparent 88%);animation:fxa-aur 8s ease-in-out infinite alternate}
+x-fx.fx-aurora::after{background:linear-gradient(100deg,transparent 28%,rgba(120,255,200,.4) 44%,rgba(120,120,255,.4) 60%,transparent 76%);animation-duration:11s;animation-delay:-4s}
+@keyframes fxa-aur{0%{transform:translateX(-14%) skewX(-12deg) scaleY(.9);opacity:.55}100%{transform:translateX(14%) skewX(8deg) scaleY(1.2);opacity:1}}
+x-fx.fx-holo::before{inset:-50%;background:conic-gradient(from 0deg,#ff6ad5,#c879ff,#7aa5ff,#6ae8ff,#7dffb6,#fff27a,#ff9d6a,#ff6ad5);opacity:.34;animation:fxa-spin 10s linear infinite}
+x-fx.fx-holo::after{top:-10%;bottom:-10%;left:0;width:30%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-160%) skewX(-18deg);animation:fxa-sweep 3.6s ease-in-out infinite}
+x-fx.fx-neon{padding:3px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 5px #27e6ff)}
+x-fx.fx-neon::before{inset:-60%;background:conic-gradient(from 0deg,transparent 0 55%,#27e6ff 72%,#ff3df0 88%,#fff 95%,transparent);animation:fxa-spin 3.4s linear infinite}
+x-fx.fx-leak::before{inset:-20%;background:radial-gradient(circle at 20% 30%,rgba(255,140,60,.6),transparent 42%),radial-gradient(circle at 85% 70%,rgba(255,60,140,.5),transparent 44%),radial-gradient(circle at 60% 10%,rgba(255,220,120,.4),transparent 36%);animation:fxa-leak 7s ease-in-out infinite alternate}
+x-fx.fx-leak::after{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.3 -.25'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.14;animation:fxa-noise .7s steps(4) infinite}
+@keyframes fxa-leak{0%{transform:translate(-8%,4%) scale(1);opacity:.55}100%{transform:translate(8%,-4%) scale(1.15);opacity:1}}
+x-fx.fx-meteor{background:radial-gradient(circle at 57% 89%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 1.5px,transparent 2.7px),radial-gradient(circle at 36% 54%,rgba(200,225,255,.8) 0,rgba(200,225,255,.8) 1.0px,transparent 2.2px),radial-gradient(circle at 68% 76%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 1.2px,transparent 2.4px),radial-gradient(circle at 44% 14%,rgba(200,225,255,.8) 0,rgba(200,225,255,.8) 1.1px,transparent 2.3px),radial-gradient(circle at 91% 26%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 1.2px,transparent 2.4px),radial-gradient(circle at 12% 37%,rgba(200,225,255,.8) 0,rgba(200,225,255,.8) 1.6px,transparent 2.8px),radial-gradient(circle at 84% 14%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 1.5px,transparent 2.7px),radial-gradient(circle at 13% 80%,rgba(200,225,255,.8) 0,rgba(200,225,255,.8) 1.5px,transparent 2.7px),radial-gradient(circle at 11% 36%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 1.5px,transparent 2.7px),radial-gradient(circle at 61% 4%,rgba(200,225,255,.8) 0,rgba(200,225,255,.8) 1.1px,transparent 2.3px),radial-gradient(circle at 73% 56%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 1.5px,transparent 2.7px),radial-gradient(circle at 37% 82%,rgba(200,225,255,.8) 0,rgba(200,225,255,.8) 1.0px,transparent 2.2px),radial-gradient(circle at 70% 93%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 1.1px,transparent 2.3px),radial-gradient(circle at 17% 23%,rgba(200,225,255,.8) 0,rgba(200,225,255,.8) 1.1px,transparent 2.3px);animation:fxa-pulse 3s ease-in-out infinite}
+x-fx.fx-meteor::before,x-fx.fx-meteor::after{top:-6%;right:-4%;width:34%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));border-radius:2px;filter:drop-shadow(0 0 4px #bfe3ff);transform:rotate(-32deg);transform-origin:100% 50%;opacity:0;animation:fxa-meteor 3.2s ease-in infinite}
+x-fx.fx-meteor::after{top:14%;right:22%;width:26%;animation-delay:-1.5s}
+@keyframes fxa-meteor{0%{opacity:0;transform:translate(0,0) rotate(-32deg)}8%{opacity:1}60%{opacity:0;transform:translate(-260%,150%) rotate(-32deg)}100%{opacity:0}}
+
+/* ===== WC 2: fire sparks, soft smoke, football fever ===== */
+x-fx.fx-sparks{background:radial-gradient(ellipse at 50% 112%,rgba(255,120,20,.55),rgba(255,70,0,.16) 40%,transparent 66%);animation:fxa-flick 1.7s linear infinite}
+x-fx.fx-sparks::before,x-fx.fx-sparks::after{left:0;right:0;top:0;height:calc(100% + 520px);background-repeat:repeat;filter:drop-shadow(0 0 3px rgba(255,150,40,.95))}
+x-fx.fx-sparks::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='260'%3E%3Cpath d='M123 235 l-5 -17' stroke='%23ffd36a' stroke-width='1.7' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M138 232 l-6 -18' stroke='%23ff9a2e' stroke-width='1.3' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M139 135 l-6 -19' stroke='%23fff1b0' stroke-width='2.1' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M32 128 l-4 -13' stroke='%23ffd36a' stroke-width='1.3' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M145 221 l-7 -20' stroke='%23ff9a2e' stroke-width='2.1' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M160 115 l-5 -16' stroke='%23fff1b0' stroke-width='2.1' stroke-linecap='round' opacity='1'/%3E%3Cpath d='M165 180 l-3 -11' stroke='%23ffd36a' stroke-width='2.1' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M143 30 l-3 -9' stroke='%23ff9a2e' stroke-width='1.3' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M69 167 l-3 -9' stroke='%23fff1b0' stroke-width='1.7' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M120 165 l-7 -22' stroke='%23ffd36a' stroke-width='1.3' stroke-linecap='round' opacity='1'/%3E%3Cpath d='M67 177 l-4 -13' stroke='%23ff9a2e' stroke-width='1.7' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M177 35 l-5 -16' stroke='%23fff1b0' stroke-width='2.1' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M112 155 l-7 -22' stroke='%23ffd36a' stroke-width='1.3' stroke-linecap='round' opacity='1'/%3E%3C/svg%3E");background-size:220px 260px;animation:fxa-spark 1.9s linear infinite}
+x-fx.fx-sparks::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='300'%3E%3Cpath d='M244 162 l-7 -22' stroke='%23ffb347' stroke-width='1.3' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M159 171 l-5 -15' stroke='%23ff7a1a' stroke-width='1.7' stroke-linecap='round' opacity='1'/%3E%3Cpath d='M99 80 l-7 -20' stroke='%23ffe08a' stroke-width='1.3' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M121 21 l-4 -12' stroke='%23ffb347' stroke-width='2.1' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M238 26 l-3 -10' stroke='%23ff7a1a' stroke-width='1.3' stroke-linecap='round' opacity='1'/%3E%3Cpath d='M135 229 l-3 -9' stroke='%23ffe08a' stroke-width='2.1' stroke-linecap='round' opacity='1'/%3E%3Cpath d='M195 234 l-4 -14' stroke='%23ffb347' stroke-width='1.3' stroke-linecap='round' opacity='0.7'/%3E%3Cpath d='M208 32 l-6 -18' stroke='%23ff7a1a' stroke-width='1.7' stroke-linecap='round' opacity='1'/%3E%3Cpath d='M52 124 l-7 -20' stroke='%23ffe08a' stroke-width='1.7' stroke-linecap='round' opacity='1'/%3E%3Cpath d='M202 202 l-6 -18' stroke='%23ffb347' stroke-width='1.7' stroke-linecap='round' opacity='1'/%3E%3C/svg%3E");background-size:260px 300px;animation:fxa-spark2 2.9s linear -1s infinite}
+@keyframes fxa-spark{from{transform:translate(0,0)}to{transform:translate(-30px,-260px)}}
+@keyframes fxa-spark2{from{transform:translate(0,0)}to{transform:translate(-40px,-300px)}}
+x-fx.fx-wisp{background:linear-gradient(0deg,rgba(255,150,70,.16),transparent 45%)}
+x-fx.fx-wisp::before,x-fx.fx-wisp::after{left:-15%;right:-15%;bottom:-25%;height:80%;background:radial-gradient(ellipse 34% 22% at 30% 62%,rgba(235,236,244,.3),transparent 70%),radial-gradient(ellipse 28% 18% at 68% 46%,rgba(225,228,240,.26),transparent 70%),radial-gradient(ellipse 40% 24% at 50% 82%,rgba(240,241,248,.24),transparent 72%);opacity:0;transform-origin:50% 100%;animation:fxa-wisp 7.5s ease-out infinite}
+x-fx.fx-wisp::after{animation-delay:-3.75s;background-position:20% 0}
+@keyframes fxa-wisp{0%{opacity:0;transform:translate(-3%,8%) scale(.8)}18%{opacity:1}100%{opacity:0;transform:translate(4%,-70%) scale(1.5,1.9)}}
+x-fx.fx-ball{background:radial-gradient(ellipse at 50% 124%,rgba(70,230,120,.5),transparent 62%),repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 1px,transparent 1px 13px),repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 1px,transparent 1px 13px);-webkit-mask:linear-gradient(0deg,#000 0,#000 35%,rgba(0,0,0,.35) 100%);mask:linear-gradient(0deg,#000 0,#000 35%,rgba(0,0,0,.35) 100%)}
+x-fx.fx-ball::before,x-fx.fx-ball::after{left:0;right:0;top:0;height:calc(100% + 640px);background-repeat:repeat;filter:drop-shadow(0 0 4px rgba(255,255,255,.7));mix-blend-mode:normal}
+x-fx.fx-ball::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='320'%3E%3Cg transform='translate(165 136) scale(0.68)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3Cg transform='translate(97 20) scale(0.55)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3Cg transform='translate(69 32) scale(0.42)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3Cg transform='translate(34 196) scale(0.55)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3C/svg%3E");background-size:240px 320px;animation:fxa-ballup 9s linear infinite}
+x-fx.fx-ball::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='280'%3E%3Cg transform='translate(124 162) scale(0.4)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3Cg transform='translate(74 41) scale(0.32)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3Cg transform='translate(7 92) scale(0.4)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3C/svg%3E");background-size:200px 280px;opacity:.7;animation:fxa-ballup2 14s linear -5s infinite}
+@keyframes fxa-ballup{from{transform:translate(0,0)}to{transform:translate(20px,-320px)}}
+@keyframes fxa-ballup2{from{transform:translate(0,0)}to{transform:translate(-16px,-280px)}}
 </style>
 </head><body>
 <div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-stage"><i class="sp-wave"></i><i class="sp-wave w2"></i><i class="sp-wave w3"></i><img class="logo sp-logo" src="logo.png" width="150" height="150" alt=""></div><div class="sp-name">UUGC<i>ARENA</i></div><div class="sp-sub">Uttara University Gaming Club</div><div class="sp-bar"><i></i></div></div></div>
@@ -2061,7 +2200,12 @@ document.addEventListener('change', async e => {
   if (!f) return;
   el._pending = (async () => {
     try {
-      el._data = await fileToImg(f, +el.dataset.max || 200, .82, el.dataset.type || 'image/png', +el.dataset.budget || 0);
+      if (el.hasAttribute('data-big') && ENV.fb) {   // real site: the photo is kept as it is, up to 5 MB, in storage
+        if (!/^image\/(jpeg|png|webp)$/.test(f.type)) throw new Error('Use a JPG, PNG or WebP photo.');
+        if (f.size > PHOTO_MAX_BYTES) throw new Error('This photo is ' + (f.size / 1e6).toFixed(1) + ' MB. Keep it under 5 MB.');
+        toast('Uploading the photo…'); el._data = await photoStore(f);
+      }
+      if (!el._data) el._data = await fileToImg(f, +el.dataset.max || 200, .82, el.dataset.type || 'image/png', +el.dataset.budget || 0);
       pv.innerHTML = `<img src="${el._data}" alt="">`;
       if (rm) rm.value = '';
       if (rmBtn) rmBtn.hidden = false;
@@ -2084,7 +2228,7 @@ const inp = (name, val = '', o = {}) => `<input class="inp" id="f-${name}" name=
 const txa = (name, val = '', o = {}) => `<textarea class="txa" id="f-${name}" name="${name}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''} rows="${o.rows || 4}">${esc(val)}</textarea>`;
 const sel = (name, opts, val) => `<select class="sel" id="f-${name}" name="${name}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 const seg = (name, opts, val) => `<div class="seg">${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${esc(v)}"${v === val ? ' checked' : ''}>${l}</label>`).join('')}</div>`;
-const imgField = (name, cur, o = {}) => `<div class="imgf ${o.wide ? 'wide' : ''} ${o.tall ? 'tall' : ''} ${o.banner ? 'banner' : ''}"><div class="pv">${cur ? `<img src="${esc(cur)}" alt="">` : ic('image', 22)}</div><div class="fld grow"><input class="inp" type="file" id="f-${name}" name="${name}" accept="image/*" data-pv data-max="${o.max || 200}" data-type="${o.type || 'image/png'}"${o.budget ? ` data-budget="${o.budget}"` : ''}>${o.clear ? `<input type="hidden" name="${name}__rm" value="">` : ''}<span class="hint">${o.hint || 'PNG or JPG. It is resized for you.'}</span>${o.clear ? `<button type="button" class="btn ghost sm imgrm" data-act="imgrm"${cur ? '' : ' hidden'}>Remove photo</button>` : ''}</div></div>`;
+const imgField = (name, cur, o = {}) => `<div class="imgf ${o.wide ? 'wide' : ''} ${o.tall ? 'tall' : ''} ${o.banner ? 'banner' : ''}"><div class="pv">${cur ? `<img src="${esc(cur)}" alt="">` : ic('image', 22)}</div><div class="fld grow"><input class="inp" type="file" id="f-${name}" name="${name}" accept="image/*" data-pv${o.big ? ' data-big' : ''} data-max="${o.max || 200}" data-type="${o.type || 'image/png'}"${o.budget ? ` data-budget="${o.budget}"` : ''}>${o.clear ? `<input type="hidden" name="${name}__rm" value="">` : ''}<span class="hint">${o.hint || 'PNG or JPG. It is resized for you.'}</span>${o.clear ? `<button type="button" class="btn ghost sm imgrm" data-act="imgrm"${cur ? '' : ' hidden'}>Remove photo</button>` : ''}</div></div>`;
 
 // small components
 const avatar = (u, cls = '') => u
@@ -2113,8 +2257,15 @@ function clipFor(g, squad) {
 }
 function ticket(t) {
   const g = game(t.gameId), si = slotInfo(t), left = si.left, taken = t.slots - left, pc = Math.min(100, Math.round(si.confirmed / Math.max(1, t.slots) * 100)), pr = Math.min(100 - pc, Math.round(si.review / Math.max(1, t.slots) * 100));
-  return `<a class="ticket${t.cover ? ' has-cover' : ''}" data-g="${esc(g.id)}" href="#tournament-${esc(t.id)}" style="${gStyle(g)}">${t.cover ? `<div class="tk-cover"><img src="${esc(t.cover)}" alt="" decoding="async"></div>` : ''}
-    ${(() => { const k = clipFor(g, t.format === 'team'); return `<div class="tk-stub${k ? ' has-clip' : ''}" data-clip="${k}" data-cat="${esc(g.cat || '')}">${k ? `<img class="tk-poster" src="${k}.jpg" alt="" decoding="async" loading="lazy"><video class="tk-vid" muted playsinline webkit-playsinline preload="none" poster="${k}.jpg" data-src="${k}.mp4"></video><span class="tk-goal">GOAL!</span>` : ''}<b>${esc(g.glyph)}</b><i>${t.format === 'team' ? 'Squad' : 'Solo'}</i></div>`; })()}
+  return `<a class="ticket${t.cover ? ' has-cover' : ''}" data-g="${esc(g.id)}" href="#tournament-${esc(t.id)}" style="${gStyle(g)}">${t.cover ? `<div class="tk-cover"><img src="${esc(t.cover)}" alt="" decoding="async">${glassHtml(t.cfx != null ? t.cfx : t.fx)}</div>` : ''}
+    ${(() => {
+      // what the ticket shows: the admin's own video, else the admin's ticket photo, else the built-in game clip
+      const tail = `<b>${esc(g.glyph)}</b><i>${t.format === 'team' ? 'Squad' : 'Solo'}</i>`, fx = glassHtml(t.fx), glass = glassHtml(''), pic = t.tphoto || t.cover || '';
+      if (t.tvid) return `<div class="tk-stub has-clip" data-clip="up" data-cat="">${pic ? `<img class="tk-poster" src="${esc(pic)}" alt="" decoding="async">` : ''}<video class="tk-vid" muted playsinline webkit-playsinline preload="none" data-src="${esc(t.tvid)}"></video>${glass}${tail}</div>`;
+      if (t.tphoto) return `<div class="tk-stub has-clip" data-clip="photo" data-cat=""><img class="tk-poster" src="${esc(t.tphoto)}" alt="" decoding="async">${fx}${tail}</div>`;
+      const k = clipFor(g, t.format === 'team');
+      return `<div class="tk-stub${k ? ' has-clip' : ''}" data-clip="${k}" data-cat="${esc(g.cat || '')}">${k ? `<img class="tk-poster" src="${k}.jpg" alt="" decoding="async" loading="lazy"><video class="tk-vid" muted playsinline webkit-playsinline preload="none" poster="${k}.jpg" data-src="${k}.mp4"></video>${glass}<span class="tk-goal">GOAL!</span>` : ''}${tail}</div>`;
+    })()}
     <div class="tk-main"><div class="row gap-s">${statusChip(t)}${gtag(g)}${t.mode ? chip(MODE_LBL[t.mode], '', true) : ''}</div><h3>${esc(t.title)}</h3>
       <div class="tk-meta"><span>${ic('calendar', 14)}${fmtDT(t.startAt)}</span><span>${ic('trophy', 14)}${esc(t.prize || 'TBA')}</span></div></div>
     <div class="tk-side"><div class="fee ${t.kind === 'free' ? 'free' : ''}">${t.kind === 'free' ? 'FREE' : money(t.fee)}</div>
@@ -2165,6 +2316,76 @@ setInterval(() => {
   $$('[data-cd]').forEach(el => { const ms = +el.dataset.cd - Date.now(); if (ms <= 0) over = true; else el.textContent = fmtLeft(ms); });
   if (over) render();
 }, 15000);
+// ---------- glass skin + photo effects (the admin picks one effect per photo; it plays all the time on top of the glass) ----------
+// Effects are light animated layers (CSS), so they stay sharp and light on a phone and work with any photo.
+const FX_LIB = [
+  ['Vibe', [['vhs', 'VHS noise'], ['flare', 'Light flare'], ['retro', 'Retro tape'], ['glitter', 'Glitter bomb'], ['snow', 'Snow storm'], ['fireworks', 'Fireworks'], ['confetti', 'Sparkly confetti']]],
+  ['Dynamic', [['disco', 'Disco'], ['flash', 'Flash'], ['blackflash', 'Black flash'], ['goldflash', 'Golden flash'], ['fireflash', 'Fire flash'], ['whiteflash', 'White flash'], ['goldglow', 'Golden glow'], ['greenglow', 'Green glow'], ['orangeglow', 'Orange glow'], ['blueglow', 'Blue glow'], ['purpleglow', 'Purple glow'], ['skyglow', 'Sky blue glow'], ['creamglow', 'Cream glow'], ['silverglow', 'Silver glow']]],
+  ['WC', [['embers', 'Fire embers'], ['smoke', 'Rising smoke'], ['pitch', 'eFootball stadium'], ['aurora', 'Aurora veil'], ['holo', 'Holo foil'], ['neon', 'Neon frame'], ['leak', 'Cinematic light leaks'], ['meteor', 'Meteor shower'], ['sparks', 'Fire sparks'], ['wisp', 'Soft smoke'], ['ball', 'Football fever']]],
+  ['Light', [['frost', 'Frost soft lens'], ['redglow', 'Red glow'], ['water', 'Water reflection'], ['scan', 'Scanning light'], ['shock', 'Shockwave'], ['electric', 'Electric lighting'], ['discharge', 'Blue electric discharge']]],
+];
+const FX_IDS = new Set(FX_LIB.flatMap(g => g[1].map(x => x[0])));
+const fxHtml = id => (id && FX_IDS.has(id) ? `<x-fx class="fxo fx-${id}"></x-fx>` : '');
+// every uploaded picture gets the glass skin; the chosen effect (if any) sits on top
+const glassHtml = id => `<x-fx class="glass"></x-fx>${fxHtml(id)}`;
+const fxField = (cur, hint, name = 'fx', label = 'Photo effect') => fld(label, `<select class="sel" id="f-${name}" name="${name}" data-fxsel><option value="">No effect</option>${FX_LIB.map(([g, items]) => `<optgroup label="${g}">${items.map(([k, l]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${l}</option>`).join('')}</optgroup>`).join('')}</select>
+  <div class="fxprev"><span class="fxp-bg"></span><x-fx class="glass"></x-fx><span class="fxp-slot">${fxHtml(cur)}</span></div>`, { id: 'f-' + name, full: true, hint: hint || 'The effect keeps playing on top of the glass look. The box shows a preview.' });
+document.addEventListener('change', e => {
+  const el = e.target; if (!el.matches || !el.matches('select[data-fxsel]')) return;
+  const slot = el.closest('.fld').querySelector('.fxp-slot'); if (slot) slot.innerHTML = fxHtml(el.value);
+});
+
+// ---------- short video upload (1 to 5 seconds) ----------
+const VID_MAX_BYTES = 5000000, VID_INLINE = 450000, VID_MAX_SEC = 5.3, VID_RATIO = 1611 / 976;   // a video up to 5 MB, same shape as the ticket photo (1611 x 976)
+// a small video is stored inside the tournament record; a bigger one goes to the Appwrite storage bucket "media" (real site only)
+async function vidStore(f, dataUrl) {
+  if (f.size <= VID_INLINE) return dataUrl;
+  if (!ENV.fb) return URL.createObjectURL(f);   // the demo keeps it in memory only
+  const A = window.Appwrite, cfg = window.UUGC_CFG;
+  if (!A || !A.Storage || !AWX.client) throw new Error('Storage is not ready. Reload the page and try again.');
+  let r;
+  try { r = await new A.Storage(AWX.client).createFile('media', A.ID.unique(), f); }
+  catch (e) { throw new Error(e && e.code === 404 ? 'The storage bucket "media" does not exist yet. Create it in Appwrite (Storage), then try again.' : e && e.code === 401 ? 'The bucket "media" does not allow admins to upload yet. Add the Label admin role with Create rights.' : 'Upload failed: ' + ((e && e.message) || 'try again')); }
+  return `${String(cfg.endpoint).replace(/\/$/, '')}/storage/buckets/media/files/${r.$id}/view?project=${cfg.project}`;
+}
+const vidField = (name, cur, o = {}) => `<div class="imgf wide"><div class="pv">${cur ? `<video src="${esc(cur)}" muted playsinline preload="metadata"></video>` : ic('image', 22)}</div><div class="fld grow"><input class="inp" type="file" id="f-${name}" name="${name}" accept="video/mp4,video/webm,video/quicktime" data-vid><input type="hidden" name="${name}__rm" value=""><span class="hint">${o.hint || 'MP4, 1 to 5 seconds, under 450 KB.'}</span><button type="button" class="btn ghost sm imgrm" data-act="vidrm"${cur ? '' : ' hidden'}>Remove video</button></div></div>`;
+document.addEventListener('change', async e => {
+  const el = e.target; if (!el.matches || !el.matches('input[type=file][data-vid]')) return;
+  const f = el.files[0], box = el.closest('.imgf'), pv = box.querySelector('.pv'), rm = box.querySelector('input[type=hidden]'), rmBtn = box.querySelector('.imgrm');
+  el._data = null; if (!f) return;
+  el._pending = (async () => {
+    try {
+      if (!/^video\//.test(f.type)) throw new Error('Please choose a video file (MP4).');
+      if (f.size > VID_MAX_BYTES) throw new Error('This video is ' + (f.size / 1e6).toFixed(1) + ' MB. The limit is 5 MB.');
+      const url = URL.createObjectURL(f);
+      const meta = await new Promise((res, rej) => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => res({ d: v.duration, w: v.videoWidth, h: v.videoHeight }); v.onerror = () => rej(new Error('This phone browser cannot open that video. Use an MP4 (H.264).')); v.src = url; });
+      URL.revokeObjectURL(url);
+      if (!(meta.d >= 0.8 && meta.d <= VID_MAX_SEC)) throw new Error('The video is ' + (isFinite(meta.d) ? meta.d.toFixed(1) : '?') + ' seconds. It must be between 1 and 5 seconds.');
+      if (meta.w && meta.h && Math.abs(meta.w / meta.h - VID_RATIO) > 0.12) throw new Error('The video is ' + meta.w + ' x ' + meta.h + '. Crop it to Width 1611 px, Height 976 px (wide, like the ticket photo).');
+      toast('Uploading the video…');
+      const dataUrl = f.size <= VID_INLINE ? await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('Could not read that video.')); fr.readAsDataURL(f); }) : null;
+      el._data = await vidStore(f, dataUrl);
+      pv.innerHTML = `<video src="${el._data}" muted playsinline preload="metadata"></video>`;
+      if (rm) rm.value = ''; if (rmBtn) rmBtn.hidden = false;
+    } catch (err) { toast(err.message, 'bad'); el.value = ''; }
+  })();
+  await el._pending;
+});
+ACT.vidrm = el => {
+  const box = el.closest('.imgf'), file = box.querySelector('input[type=file]'), rm = box.querySelector('input[type=hidden]');
+  file.value = ''; file._data = null; file._pending = null; if (rm) rm.value = '1';
+  box.querySelector('.pv').innerHTML = ic('image', 22); el.hidden = true;
+};
+
+// ---------- photos up to 5 MB: poster, cover and ticket photo are kept as they are in the storage bucket "media" (real site) ----------
+const PHOTO_MAX_BYTES = 5000000;
+async function photoStore(f) {
+  if (!ENV.fb) return null;   // the demo keeps using the small resized copy
+  const A = window.Appwrite, cfg = window.UUGC_CFG;
+  if (!A || !A.Storage || !A.ID || !AWX.client) return null;
+  try { const r = await new A.Storage(AWX.client).createFile('media', A.ID.unique(), f); return `${String(cfg.endpoint).replace(/\/$/, '')}/storage/buckets/media/files/${r.$id}/view?project=${cfg.project}`; }
+  catch (e) { toast('Photo storage ("media" bucket) is not set up yet, so a smaller copy was saved instead.', 'bad'); return null; }
+}
 // ---------- shell: router, header, footer, accounts ----------
 const ROUTES = {}, CHG = {}, AFTER = {};
 const DEPTS = ['Textile', 'CSE', 'EEE', 'Civil', 'Mathematics', 'Law', 'DBA', 'English', 'Physics', 'FDT', 'Bangla', 'Islamic Studies', 'Physical Education', 'Education'];
@@ -2197,7 +2418,7 @@ function topbar(name) {
   const acct = adm + (u
     ? `<a class="btn ghost sm" href="#me">${avatar(u, 'xs')} ${esc(u.gamertag)}</a><button class="iconbtn" data-act="logout" aria-label="Log out" title="Log out">${ic('logout', 16)}</button>`
     : (ENV.fb || ENV.codeAdmin) && ENV.admin ? `<button class="iconbtn" data-act="logout" aria-label="Log out" title="Log out">${ic('logout', 16)}</button>`
-    : `<button class="btn ghost sm" data-act="login">Log in</button><button class="btn sm" data-act="signup">Sign up</button>` + (ENV.hosted && ENV.club && !ENV.admin ? `<button class="btn soft sm" data-act="adminlogin">${ic('shield', 15)} Committee</button>` : ''));
+    : `<button class="btn ghost sm" data-act="login">Log in</button><button class="btn sm" data-act="signup">Sign up</button>`);
   return `<header class="top"><div class="wrap">${brand()}<nav class="nav" aria-label="Main">${links}</nav><div class="acct">${acct}</div></div></header>`;
 }
 
@@ -2242,7 +2463,7 @@ ACT.resetdemo = async () => {
 function footExtra() { return ''; }
 const foot = () => {
   const s = S.settings();
-  return `<footer class="foot"><div class="wrap"><div class="fbrand">${logoSvg(30)}<div class="ftxt"><b>UUGC ARENA</b><small>Uttara University Gaming Club</small></div></div><div class="fold"><b>UUGC ARENA</b> · ${esc(s.clubName)}<br><span class="muted">উত্তরা ইউনিভার্সিটি গেমিং ক্লাব</span></div>${s.contact ? `<div>Contact <span class="mono">${esc(s.contact)}</span></div>` : ''}${footExtra()}</div></footer>`;
+  return `<footer class="foot"><div class="wrap"><div class="fbrand">${logoSvg(30)}<div class="ftxt"><b>UUGC ARENA</b><small>Uttara University Gaming Club</small></div></div><div class="fold"><b>UUGC ARENA</b> · ${esc(s.clubName)}<br>${ENV.hosted && ENV.club && !ENV.admin ? `<button class="shld" data-act="adminlogin" aria-label="Committee">${ic('shield', 13)}</button>` : ''}<span class="muted">উত্তরা ইউনিভার্সিটি গেমিং ক্লাব</span></div>${s.contact ? `<div>Contact <span class="mono">${esc(s.contact)}</span></div>` : ''}${footExtra()}</div></footer>`;
 };
 
 // phones: tables become stacked cards, so every cell needs its column name
@@ -2354,6 +2575,8 @@ const sortTournaments = list => list.slice().sort((a, b) => {
   return effStatus(a) === 'completed' ? b.startAt - a.startAt : a.startAt - b.startAt;
 });
 const TF = { status: 'all', q: '' };
+// Division League seasons live on the League page only, never in the Tournaments lists
+const isDiv = t => !!(t && (t.league || /division\s+league/i.test(t.title || '')));
 
 function resultCard(r) {
   const t = S.get('tournaments', r.tournamentId), g = t && game(t.gameId);
@@ -2370,7 +2593,7 @@ function champCard(c) {
   const tm = S.where('teams', x => String(x.name || '').toLowerCase() === String(c.teamName || '').toLowerCase() && (!t || x.gameId === t.gameId))[0];
   const logo = c.logo || (tm && tm.logo) || '';
   const mark = logo ? `<span class="av sq lg"><img src="${esc(logo)}" alt=""></span>` : `<span class="av sq lg" style="--c:${esc((tm && tm.color) || colorFor(c.teamName))}">${esc(initials(c.teamName))}</span>`;
-  const ph = c.photo ? `<div class="ph has" style="background-image:url('${esc(c.photo)}')"></div>` : `<div class="ph">${logo ? `<img class="bigl" src="${esc(logo)}" alt="">` : ic('crown', 54)}</div>`;
+  const ph = c.photo ? `<div class="ph has" style="background-image:url('${esc(c.photo)}')">${glassHtml(c.fx)}</div>` : `<div class="ph">${logo ? `<img class="bigl" src="${esc(logo)}" alt="">` : ic('crown', 54)}</div>`;
   return `<article class="champ" style="${gStyle(g)}">${ph}
     <div class="bd"><span class="eyebrow">${esc(c.title)} · ${fmtDate(c.at)}</span><div class="row nw cname">${mark}<h3>${esc(c.teamName)}</h3></div>
     ${c.players.length > 1 ? `<div class="sm" style="opacity:.85">${c.players.map(esc).join(' · ')}</div>` : ''}
@@ -2381,7 +2604,7 @@ const newsItem = n => `<article class="news-item"><div class="row gap-s">${n.pin
 
 ROUTES.home = () => {
   const ts = S.all('tournaments'), u = me();
-  const live = sortTournaments(ts).filter(t => ['ongoing', 'open', 'sold_out', 'upcoming'].includes(effStatus(t))).slice(0, 4);
+  const live = sortTournaments(ts.filter(t => !isDiv(t))).filter(t => ['ongoing', 'open', 'sold_out', 'upcoming'].includes(effStatus(t))).slice(0, 4);
   const stats = [[S.all('users').length, 'Players'], [S.all('teams').length, 'Teams'], [ts.filter(t => ['ongoing', 'completed'].includes(t.status)).length, 'Tournaments run'], [S.all('champions').length, 'Champions']];
   const news = S.all('news').sort((a, b) => (b.pinned - a.pinned) || b.at - a.at).slice(0, 3);
   const champs = S.all('champions').sort(by('at', -1)).slice(0, 1);
@@ -2408,7 +2631,7 @@ ROUTES.home = () => {
 
 // ----- tournaments list -----
 function tournamentList(arg) {
-  let list = sortTournaments(S.all('tournaments'));
+  let list = sortTournaments(S.all('tournaments').filter(t => !isDiv(t)));
   if (arg && arg !== 'all') list = list.filter(t => t.gameId === arg);
   if (TF.status !== 'all') list = list.filter(t => effStatus(t) === TF.status);
   const q = TF.q.trim().toLowerCase();
@@ -2469,12 +2692,12 @@ ROUTES.tournament = id => {
   const results = S.where('results', r => r.tournamentId === t.id).sort(by('at', -1)), champ = S.where('champions', c => c.tournamentId === t.id)[0];
   const rules = String(t.rules || '').split('\n').filter(Boolean);
   return `<div class="wrap page"><p class="sm" style="margin-bottom:12px"><a href="#tournaments">Tournaments</a> / ${esc(t.title)}</p>
-  <div class="dwrap${t.cover ? ' has-cover' : ''}">${t.cover ? `<div class="dcover"><img src="${esc(t.cover)}" alt="" decoding="async"></div>` : ''}<div class="dhead" style="${gStyle(g)}"><div class="row gap-s">${statusChip(t)}<span class="chip nd">${esc(g.name)}</span><span class="chip nd">${t.format === 'team' ? `Squad of ${needOf(t)}` : 'Solo'}</span><span class="chip nd">${t.kind === 'free' ? 'Free entry' : 'Paid entry'}</span>${t.mode ? `<span class="chip nd">${esc(MODE_LBL[t.mode])}</span>` : ''}</div>
+  <div class="dwrap${t.cover ? ' has-cover' : ''}">${t.cover ? `<div class="dcover"><img src="${esc(t.cover)}" alt="" decoding="async">${glassHtml(t.cfx != null ? t.cfx : t.fx)}</div>` : ''}<div class="dhead" style="${gStyle(g)}"><div class="row gap-s">${statusChip(t)}<span class="chip nd">${esc(g.name)}</span><span class="chip nd">${t.format === 'team' ? `Squad of ${needOf(t)}` : 'Solo'}</span><span class="chip nd">${t.kind === 'free' ? 'Free entry' : 'Paid entry'}</span>${t.mode ? `<span class="chip nd">${esc(MODE_LBL[t.mode])}</span>` : ''}</div>
     <h1 style="margin-top:14px">${esc(t.title)}</h1>
     <div class="row" style="margin-top:14px;gap:8px 22px;font-weight:700"><span>${ic('calendar', 16)} ${fmtDT(t.startAt)}</span><span>${ic('trophy', 16)} ${esc(t.prize || 'Prize TBA')}</span><span>${ic('gamepad', 16)} ${esc(t.venue || 'Online')}</span></div></div></div>
   <div class="split aside-first" style="margin-top:20px"><div class="col gap-l">
     ${compSection(t)}
-    <div class="card about${t.poster ? ' has-poster' : ''}">${t.poster ? `<button type="button" class="poster" data-act="zoom" data-id="${esc(t.id)}" data-k="poster" aria-label="Enlarge the poster"><img src="${esc(t.poster)}" alt="Poster for ${esc(t.title)}" decoding="async"><span class="zm" aria-hidden="true">${ic('expand', 15)}</span></button>` : ''}<div><h3 style="margin-bottom:10px">About</h3><p class="prose">${esc(t.desc)}</p></div></div>
+    <div class="card about${t.poster ? ' has-poster' : ''}">${t.poster ? `<button type="button" class="poster" data-act="zoom" data-id="${esc(t.id)}" data-k="poster" aria-label="Enlarge the poster"><img src="${esc(t.poster)}" alt="Poster for ${esc(t.title)}" decoding="async">${glassHtml(t.cfx != null ? t.cfx : t.fx)}<span class="zm" aria-hidden="true">${ic('expand', 15)}</span></button>` : ''}<div><h3 style="margin-bottom:10px">About</h3><p class="prose">${esc(t.desc)}</p></div></div>
     ${rules.length ? `<div class="card"><h3 style="margin-bottom:12px">Rules</h3><ol class="steps">${rules.map(r => `<li><span>${esc(r)}</span></li>`).join('')}</ol></div>` : ''}
     <div class="card"><h3 style="margin-bottom:6px">Key dates</h3><dl class="kv">${t.openAt ? `<dt>Registration opens</dt><dd>${fmtDT(t.openAt)}</dd>` : ''}${t.closeAt ? `<dt>Registration closes</dt><dd>${fmtDT(t.closeAt)}</dd>` : ''}<dt>Match start</dt><dd>${fmtDT(t.startAt)}</dd></dl></div>
     ${champ ? champCard(champ) : ''}${results.length ? `<div><h3 style="margin-bottom:12px">Results</h3><div class="col">${results.join('')}</div></div>` : ''}
@@ -2523,7 +2746,7 @@ ACT.ncat = el => { NF.cat = el.dataset.v; render(true); };
 ROUTES.gallery = () => {
   const list = S.all('gallery').sort(by('at', -1));
   return `<div class="wrap page"><div class="sect-h"><div><h1>Gallery</h1><p class="sub">Moments from the club room and the tournament floor.</p></div></div>
-    ${list.length ? `<div class="gal2">${list.map((g, i) => `<figure class="gt${i === 0 ? ' feat' : ''}" data-act="lightbox" data-id="${esc(g.id)}" tabindex="0" role="button" aria-label="Open ${esc(g.title)}"><img src="${esc(g.image)}" alt="${esc(g.title)}" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async"><figcaption><b>${esc(g.title)}</b>${g.caption ? `<span>${esc(g.caption)}</span>` : ''}<em>${fmtDate(g.at)}</em></figcaption></figure>`).join('')}</div>` : empty('No photos yet', 'Photos from events will be added here.')}</div>`;
+    ${list.length ? `<div class="gal2">${list.map((g, i) => `<figure class="gt${i === 0 ? ' feat' : ''}" data-act="lightbox" data-id="${esc(g.id)}" tabindex="0" role="button" aria-label="Open ${esc(g.title)}"><img src="${esc(g.image)}" alt="${esc(g.title)}" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async">${glassHtml(g.fx)}<figcaption><b>${esc(g.title)}</b>${g.caption ? `<span>${esc(g.caption)}</span>` : ''}<em>${fmtDate(g.at)}</em></figcaption></figure>`).join('')}</div>` : empty('No photos yet', 'Photos from events will be added here.')}</div>`;
 };
 ACT.lightbox = el => {
   const g = S.get('gallery', el.dataset.id); if (!g) return;
@@ -3141,11 +3364,11 @@ ACT.regno = el => {
 // ---------- admin: tournaments and slots ----------
 const BASE_STATUSES = [['upcoming', 'Upcoming'], ['open', 'Registration open'], ['closed', 'Closed'], ['ongoing', 'Ongoing'], ['completed', 'Completed']];
 // One database record can hold 256 KiB. The two pictures share it, so each gets a size budget (characters of its data URL).
-const COVER_BUDGET = 75000, POSTER_BUDGET = 110000, RECORD_LIMIT = 250000;
+const COVER_BUDGET = 75000, POSTER_BUDGET = 110000, TICKET_BUDGET = 90000, RECORD_LIMIT = 950000; // the record holds up to 1,000,000 characters
 
 ADMPAGES.tournaments = () => {
-  const list = sortTournaments(S.all('tournaments'));
-  return `${admHead('Tournaments', 'Create events, set entry fees and slots, and move them through their stages.', `<button class="btn" data-act="tnew">${ic('plus', 16)} New tournament</button>`)}
+  const list = sortTournaments(S.all('tournaments').filter(t => !isDiv(t)));
+  return `${admHead('Tournaments', 'Create events, set entry fees and slots, and move them through their stages. Division Leagues are made on the Division Leagues page.', `<button class="btn" data-act="tnew">${ic('plus', 16)} New tournament</button>`)}
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tournament</th><th>Entry</th><th>Slots</th><th>Status</th><th>Starts</th><th></th></tr></thead><tbody>${list.length ? list.map(t => {
     const g = game(t.gameId), eff = effStatus(t);
     const pic = t.cover || t.poster;
@@ -3187,14 +3410,17 @@ function tournamentForm(t) {
       ${fld('Entry fee (৳)', inp('fee', x.fee, { type: 'number', attrs: 'min="0" step="10" inputmode="numeric"' }), { id: 'f-fee', hint: 'Used for paid tournaments only. For squads this is the fee per team.' })}
       ${fld('Total slots', inp('slots', x.slots, { type: 'number', attrs: 'min="1" inputmode="numeric"' }), { id: 'f-slots', hint: 'Solo: players. Squad: teams.' })}
       ${fld('Competition type', sel('mode', [['', 'No fixtures (just entries)'], ['br', 'Battle Royale: lobbies, placement and kills'], ['h2h', 'Head to head: groups and knockout rounds']], x.mode || ''), { id: 'f-mode', hint: 'Decides which tools the Competition page offers. Group size, scoring and cut-offs are set there, per tournament.' })}
-      ${fld('Division League season', seg('league', [['', 'No'], ['1', 'Yes']], x.league ? '1' : ''), { id: 'f-league', hint: 'Yes: shows on the League page. Pick Head to head as the type and make one group per division.' })}${fld('Season name', inp('season', x.season || '', { ph: 'Season 3' }), { id: 'f-season' })}
       ${fld('Players for a full squad', inp('needPlayers', x.needPlayers || '', { type: 'number', attrs: 'min="1" inputmode="numeric"', ph: 'Game default' }), { id: 'f-needPlayers', hint: 'Squad tournaments only. Free tournaments need this many players to register. Leave empty for the game\'s default.' })}
       ${fld('Hours to complete a squad', inp('completeHours', x.completeHours || '', { type: 'number', attrs: 'min="1" inputmode="numeric"', ph: S.settings().completeHours + ' (site default)' }), { id: 'f-completeHours', hint: 'Paid squads only. After the slot is confirmed the manager has this long to fill the team.' })}
       ${fld('Registration opens', inp('openAt', toLocalInput(x.openAt), { type: 'datetime-local' }), { id: 'f-openAt', hint: 'Optional.' })}${fld('Registration closes', inp('closeAt', toLocalInput(x.closeAt), { type: 'datetime-local' }), { id: 'f-closeAt', hint: 'Optional. Dhaka time.' })}
       ${fld('Match start', inp('startAt', toLocalInput(x.startAt), { type: 'datetime-local' }), { id: 'f-startAt' })}${fld('Prize', inp('prize', x.prize || '', { ph: '৳5,000 + trophies' }), { id: 'f-prize' })}
       ${fld('Venue or mode', inp('venue', x.venue || 'Online'), { id: 'f-venue', full: true })}
-      ${fld('Cover photo', imgField('cover', x.cover, { banner: true, max: 1200, type: 'image/jpeg', budget: COVER_BUDGET, clear: true, hint: 'Wide banner for the tournament card and the top of its page. Best size 1600 × 600. The sides or edges may be trimmed, so keep the main part in the middle.' }), { full: true })}
-      ${fld('Poster', imgField('poster', x.poster, { tall: true, max: 900, type: 'image/jpeg', budget: POSTER_BUDGET, clear: true, hint: 'Tall poster shown on the tournament page. Players can tap it to see it bigger.' }), { full: true })}
+      ${fld('Cover photo', imgField('cover', x.cover, { big: true, banner: true, max: 1200, type: 'image/jpeg', budget: COVER_BUDGET, clear: true, hint: 'Up to 5 MB. Wide banner for the tournament card and the top of its page. Best size 1600 × 600. The sides or edges may be trimmed, so keep the main part in the middle.' }), { full: true })}
+      ${fld('Home page ticket photo', imgField('tphoto', x.tphoto, { big: true, wide: true, max: 1200, type: 'image/jpeg', budget: TICKET_BUDGET, clear: true, hint: 'Shown on this tournament\'s ticket on the Home page and the Tournaments list. Best size: Width 1611 px, Height 976 px, up to 5 MB. Leave it empty to keep the game\'s own animated clip.' }), { full: true })}
+      ${fld('Ticket video (1 to 5 seconds)', vidField('tvid', x.tvid, { hint: 'Optional. Plays when a player taps the ticket. MP4, 1 to 5 seconds, up to 5 MB, crop 1611 × 976 px (same as the ticket photo). Effects do not apply to a video. Without a video the ticket photo (or the game clip) is used.' }), { full: true })}
+      ${fxField(x.fx, 'Plays on the ticket photo, always, on top of the glass look. A ticket video has no effect.', 'fx', 'Ticket photo effect')}
+      ${fxField(x.cfx != null ? x.cfx : x.fx, 'Plays on the cover photo and the poster on the tournament page.', 'cfx', 'Cover photo effect')}
+      ${fld('Poster', imgField('poster', x.poster, { big: true, tall: true, max: 900, type: 'image/jpeg', budget: POSTER_BUDGET, clear: true, hint: 'Up to 5 MB. Tall poster shown on the tournament page. Players can tap it to see it bigger.' }), { full: true })}
       ${fld('About', txa('desc', x.desc || '', { rows: 3 }), { id: 'f-desc', full: true })}${fld('Rules (one per line)', txa('rules', x.rules || '', { rows: 4 }), { id: 'f-rules', full: true })}</div>`,
     onSubmit: async f => {
       const slots = Math.floor(+f.slots), fee = Math.max(0, Math.floor(+f.fee || 0)), startAt = fromLocalInput(f.startAt), closeAt = fromLocalInput(f.closeAt), openAt = fromLocalInput(f.openAt);
@@ -3213,8 +3439,8 @@ function tournamentForm(t) {
       }
       // a new picture wins; "Remove photo" clears it; otherwise the saved one stays
       const pick = (k) => f[k + '__rm'] ? '' : (f[k] || (t && t[k]) || '');
-      const rec = { ...(t || { id: uid('tn'), createdAt: Date.now() }), title: f.title.trim(), gameId: f.gameId, status: f.status, format: f.format, kind: f.kind, fee: f.kind === 'paid' ? fee : 0, slots, mode: f.mode || '', needPlayers: need, completeHours: hrs, openAt, closeAt, startAt, league: f.league === '1', season: (f.season || '').trim(), prize: f.prize.trim(), venue: f.venue.trim() || 'Online', desc: f.desc.trim(), rules: f.rules.trim(), cover: pick('cover'), poster: pick('poster') };
-      if (new Blob([JSON.stringify(rec)]).size > RECORD_LIMIT) return 'The cover and poster are too big together for one tournament. Remove one or choose a simpler picture.';
+      const rec = { ...(t || { id: uid('tn'), createdAt: Date.now() }), title: f.title.trim(), gameId: f.gameId, status: f.status, format: f.format, kind: f.kind, fee: f.kind === 'paid' ? fee : 0, slots, mode: f.mode || '', needPlayers: need, completeHours: hrs, openAt, closeAt, startAt, league: !!(t && t.league), season: (t && t.season) || '', prize: f.prize.trim(), venue: f.venue.trim() || 'Online', desc: f.desc.trim(), rules: f.rules.trim(), cover: pick('cover'), poster: pick('poster'), tphoto: pick('tphoto'), tvid: pick('tvid'), fx: f.fx || '', cfx: f.cfx || '' };
+      if (new Blob([JSON.stringify(rec)]).size > RECORD_LIMIT) return 'The pictures and video are too big together for one tournament. Remove one or choose a shorter video.';
       S.put('tournaments', rec);
       logAct('tournament', `${t ? 'Edited' : 'Created'} tournament ${rec.title}`, { tid: rec.id });
       toast(t ? 'Tournament saved.' : 'Tournament created.', 'good');
@@ -3369,9 +3595,9 @@ CRUD.champions = { col: 'champions', noun: 'champion entry', title: 'Champions &
     modal({ wide: true, title: c ? 'Edit champion' : 'Add champion', submit: c ? 'Save' : 'Publish', body: `<div class="fgrid">${fld('Tournament', sel('tournamentId', tOpts('— Not linked —'), x.tournamentId), { id: 'f-tournamentId' })}${fld('Heading', inp('title', x.title, { ph: 'Free Fire Squad Cup S3' }), { id: 'f-title', hint: 'Leave empty to use the tournament name.' })}
       ${fld('Champion (team or player)', inp('teamName', x.teamName), { id: 'f-teamName' })}${fld('Players (comma separated)', inp('players', x.players.join(', ')), { id: 'f-players' })}
       ${fld('MVP name', inp('mvpName', x.mvpName), { id: 'f-mvpName' })}${fld('MVP account (optional)', sel('mvpId', [['', '— Not linked —'], ...S.all('users').sort(by('gamertag')).map(u => [u.id, u.gamertag])], x.mvpId), { id: 'f-mvpId' })}
-      ${fld('Prize', inp('prize', x.prize), { id: 'f-prize' })}${fld('Note', inp('note', x.note), { id: 'f-note' })}${fld('Team photo (optional)', imgField('photo', x.photo, { wide: true, max: 700, type: 'image/jpeg' }))}${fld('Team logo (optional)', imgField('logo', x.logo || null, { max: 160 }))}</div>`,
+      ${fld('Prize', inp('prize', x.prize), { id: 'f-prize' })}${fld('Note', inp('note', x.note), { id: 'f-note' })}${fld('Team photo (optional)', imgField('photo', x.photo, { wide: true, max: 700, type: 'image/jpeg' }))}${fld('Team logo (optional)', imgField('logo', x.logo || null, { max: 160 }))}${fxField(x.fx, 'Plays on the team photo.')}</div>`,
       onSubmit: f => { const t = S.get('tournaments', f.tournamentId), title = f.title.trim() || (t ? t.title : ''); if (!title || f.teamName.trim().length < 2) return 'Add a heading (or pick a tournament) and the champion name.'; const mv = S.get('users', f.mvpId);
-        S.put('champions', { ...(c || { id: uid('c'), at: Date.now() }), tournamentId: f.tournamentId, title, teamName: f.teamName.trim(), players: f.players.split(',').map(s => s.trim()).filter(Boolean), mvpName: f.mvpName.trim() || (mv ? mv.gamertag : ''), mvpId: f.mvpId, prize: f.prize.trim(), note: f.note.trim(), photo: f.photo || (c && c.photo) || null, logo: f.logo || (c && c.logo) || null }); toast('Saved.', 'good'); } });
+        S.put('champions', { ...(c || { id: uid('c'), at: Date.now() }), tournamentId: f.tournamentId, title, teamName: f.teamName.trim(), players: f.players.split(',').map(s => s.trim()).filter(Boolean), mvpName: f.mvpName.trim() || (mv ? mv.gamertag : ''), mvpId: f.mvpId, prize: f.prize.trim(), note: f.note.trim(), photo: f.photo || (c && c.photo) || null, logo: f.logo || (c && c.logo) || null, fx: f.fx || '' }); toast('Saved.', 'good'); } });
   } };
 ADMPAGES.champions = () => crudPage('champions');
 
@@ -3380,8 +3606,8 @@ CRUD.gallery = { col: 'gallery', noun: 'photo', title: 'Gallery', sub: 'Photos a
   hd: 1, cols: [['Photo', r => `<img src="${esc(r.image)}" alt="" width="64" height="48" style="object-fit:cover;border-radius:8px">`], ['Title', r => `<span class="b">${esc(r.title)}</span>`], ['Caption', r => `<span class="muted">${esc(String(r.caption || '').slice(0, 80))}${String(r.caption || '').length > 80 ? '…' : ''}</span>`], ['Date', r => `<span class="muted">${fmtDate(r.at)}</span>`]],
   form(g) {
     const x = g || { title: '', caption: '', image: null };
-    modal({ title: g ? 'Edit photo' : 'Add photo', submit: g ? 'Save photo' : 'Upload photo', body: `<div class="col">${fld('Photo', imgField('image', x.image, { wide: true, max: 900, type: 'image/jpeg' }))}${fld('Title', inp('title', x.title, { max: 60, ph: 'Short and bold' }), { id: 'f-title', hint: 'Shown big and bold on the photo.' })}${fld('Caption (up to 500 words)', txa('caption', x.caption || '', { rows: 6 }), { id: 'f-caption', hint: 'Shown small under the title. Leave empty for none.' })}</div>`,
-      onSubmit: f => { const img = f.image || x.image; if (!img) return 'Choose a photo.'; if (f.title.trim().length < 2) return 'Add a short title.'; if (f.caption.trim().split(/\s+/).filter(Boolean).length > 500) return 'The caption is longer than 500 words.'; S.put('gallery', { ...(g || { id: uid('g'), at: Date.now() }), title: f.title.trim(), caption: f.caption.trim(), image: img }); toast('Photo saved.', 'good'); } });
+    modal({ title: g ? 'Edit photo' : 'Add photo', submit: g ? 'Save photo' : 'Upload photo', body: `<div class="col">${fld('Photo', imgField('image', x.image, { wide: true, max: 900, type: 'image/jpeg' }))}${fld('Title', inp('title', x.title, { max: 60, ph: 'Short and bold' }), { id: 'f-title', hint: 'Shown big and bold on the photo.' })}${fld('Caption (up to 500 words)', txa('caption', x.caption || '', { rows: 6 }), { id: 'f-caption', hint: 'Shown small under the title. Leave empty for none.' })}${fxField(x.fx, 'Plays on the photo in the gallery.')}</div>`,
+      onSubmit: f => { const img = f.image || x.image; if (!img) return 'Choose a photo.'; if (f.title.trim().length < 2) return 'Add a short title.'; if (f.caption.trim().split(/\s+/).filter(Boolean).length > 500) return 'The caption is longer than 500 words.'; S.put('gallery', { ...(g || { id: uid('g'), at: Date.now() }), title: f.title.trim(), caption: f.caption.trim(), image: img, fx: f.fx || '' }); toast('Photo saved.', 'good'); } });
   } };
 ADMPAGES.gallery = () => crudPage('gallery');
 
@@ -4300,7 +4526,7 @@ ROUTES.me = tab => {
 };
 
 // ---------- Division League: seasons ----------
-const leagueSeasons = () => S.where('tournaments', t => t.league).sort(by('startAt', -1));
+const leagueSeasons = () => S.where('tournaments', t => t.league || isDiv(t)).sort(by('startAt', -1));
 const seasonName = t => (t.season ? t.season + ' · ' : '') + t.title;
 function seasonRows(t) {
   const out = [];
@@ -4331,11 +4557,21 @@ NAV.splice(2, 0, ['league', 'League']);
 // Players in a match can send in the result they played; the admin approves it (or enters it) and the points flow into the rankings.
 const LEAGUES = [
   { key: 'efootball', gameId: 'efootball', short: 'eFootball', name: 'Uttara University eFootball Division League', format: 'solo' },
-  { key: 'freefire', gameId: 'freefire', short: 'Free Fire', name: 'Uttara University Free Fire Division League', format: 'team' },
-  { key: 'pubg', gameId: 'pubg', short: 'PUBG Mobile', name: 'Uttara University PUBG Mobile Division League', format: 'team' },
+  { key: 'freefire', gameId: 'freefire', short: 'Free Fire', name: 'Uttara University Free Fire Division League', format: 'solo' },
+  { key: 'pubg', gameId: 'pubg', short: 'PUBG Mobile', name: 'Uttara University PUBG Mobile Division League', format: 'solo' },
 ];
 const lkeyOf = t => (t && (t.leagueKey || t.gameId)) || '';
-const leagueOf = t => LEAGUES.find(l => l.key === lkeyOf(t)) || null;
+// every game the club has can run a Division League, always solo (1 player, no squads)
+function syncLeagues() { try { S.all('games').forEach(g => { if (!LEAGUES.some(l => l.gameId === g.id)) LEAGUES.push({ key: g.id, gameId: g.id, short: g.name, name: 'Uttara University ' + g.name + ' Division League', format: 'solo' }); }); } catch (e) {} return LEAGUES; }
+const leagueOf = t => syncLeagues().find(l => l.key === lkeyOf(t)) || null;
+// a season that was made on the Tournaments form (title has "Division League") moves over to the Division Leagues page
+function adoptLeagueSeasons() {
+  if (!ENV.admin) return;
+  S.where('tournaments', t => !t.league && /division\s+league/i.test(t.title || '')).forEach(t => {
+    const hasRegs = S.where('registrations', r => r.tournamentId === t.id && r.status !== 'cancelled').length > 0;
+    S.patch('tournaments', t.id, { league: true, leagueKey: t.leagueKey || t.gameId, season: t.season || (String(t.title).split(/[·\-–]/).pop() || '').trim() || 'Season 1', ...(hasRegs ? {} : { format: 'solo' }) });
+  });
+}
 const leagueStage = t => stagesOf(t.id).find(s => s.kind === 'group') || null;
 const dtLocal = ms => (ms ? new Date(ms).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not set');
 const seasonEntries = t => S.where('registrations', r => r.tournamentId === t.id && r.status === 'confirmed');
@@ -4379,7 +4615,8 @@ const dtIn = ms => toLocalInput(ms);
 ADM.splice(ADM.findIndex(x => x[0] === 'comp') + 1, 0, ['leagues', 'Division Leagues', 'trophy']);
 ADMPAGES.leagues = arg => (arg ? leagueManage(arg) : leagueList());
 function leagueList() {
-  const cards = LEAGUES.map(l => {
+  adoptLeagueSeasons();
+  const cards = syncLeagues().map(l => {
     const ss = S.where('tournaments', t => t.league && lkeyOf(t) === l.key).sort(by('startAt', -1)), g = S.get('games', l.gameId);
     return `<div class="card col"><div class="row nw"><div class="grow"><div class="b">${esc(l.name)}</div><div class="sm muted">${l.format === 'solo' ? 'Players play 1v1' : 'Squads play squad vs squad'} · ${plural(ss.length, 'season')}</div></div><button class="btn" data-act="lgnew" data-k="${esc(l.key)}"${g ? '' : ' disabled title="Add this game on Site settings first"'}>${ic('plus', 16)} New season</button></div>
       ${ss.length ? ss.map(t => { const ms = leagueMatches(t), d = ms.filter(m => m.state === 'published').length; return `<a class="mem" href="#admin-leagues-${esc(t.id)}" style="text-decoration:none;color:inherit"><div class="grow"><div class="b">${esc(t.season || t.title)}</div><div class="xs muted">${plural(seasonEntries(t).length, l.format === 'solo' ? 'player' : 'squad')} · ${d} of ${ms.length} matches played</div></div>${chip(t.status === 'completed' ? 'Finished' : 'Running', t.status === 'completed' ? '' : 'good')}</a>`; }).join('') : '<p class="sm muted">No season yet.</p>'}</div>`;
@@ -4389,7 +4626,7 @@ function leagueList() {
   <p class="sm muted" style="margin-top:14px">The public page is <a href="#league">League</a>. Season points go to each player's lifetime ranking automatically.</p>`;
 }
 ACT.lgnew = el => {
-  const l = LEAGUES.find(x => x.key === el.dataset.k); if (!l) return;
+  const l = syncLeagues().find(x => x.key === el.dataset.k); if (!l) return;
   if (l.key === 'efootball') { toast('eFootball seasons are run from the eFootball system page.'); return go('admin-efootball-season'); }
   const n = S.where('tournaments', t => t.league && lkeyOf(t) === l.key).length + 1;
   modal({ title: 'New ' + l.short + ' season', sub: l.name, submit: 'Create season', body: `<div class="col">${fld('Season name', inp('season', 'Season ' + n), { id: 'f-season' })}<p class="xs muted">You can add players and make divisions on the next page.</p></div>`,
@@ -4535,7 +4772,7 @@ function leagueRatings(key) {
   return { rows: Object.values(rows).sort((x, y) => (y.rating - x.rating) || ((y.gf - y.ga) - (x.gf - x.ga)) || (y.gf - x.gf)), deltas };
 }
 function ratingCard(key) {
-  const l = LEAGUES.find(x => x.key === key), { rows } = leagueRatings(key); if (!l) return '';
+  const l = syncLeagues().find(x => x.key === key), { rows } = leagueRatings(key); if (!l) return '';
   const r1 = n => (Math.round(n * 10) / 10).toFixed(1);
   return `<div class="card pad0"><div class="card-h" style="padding:14px 16px 0"><h3>${esc(l.short)} league rating</h3></div>${rows.length ? `<div class="tbl-wrap flat"><table class="stt"><thead><tr><th>#</th><th>${l.format === 'solo' ? 'Player' : 'Squad'}</th><th>Rating</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Last</th></tr></thead><tbody>${rows.slice(0, 40).map((r, i) => `<tr><td class="tnum">${i + 1}</td><td>${r.key.startsWith('u:') ? lgName(r.rid) : esc(r.name)}</td><td class="tnum b">${r1(r.rating)}</td><td class="tnum">${r.p}</td><td class="tnum">${r.w}</td><td class="tnum">${r.d}</td><td class="tnum">${r.l}</td><td class="tnum">${r.gf}</td><td class="tnum">${r.ga}</td><td class="tnum ${r.last > 0 ? 'good' : r.last < 0 ? 'bad' : ''}">${r.p ? (r.last > 0 ? '+' : '') + r1(r.last) : ''}</td></tr>`).join('')}</tbody></table></div><p class="xs muted" style="padding:8px 16px 14px">Rated like the FIFA world ranking: beating a higher-rated opponent earns more, beating a lower-rated one earns less, and bigger goal margins count more. Everybody starts at 1000.</p>` : '<p class="muted" style="padding:8px 16px 16px">No results yet.</p>'}</div>`;
 }
@@ -4549,6 +4786,8 @@ const leagueTag = t => { const l = leagueOf(t); return l ? l.short + ' · ' + (t
     return i < 0 ? h : h.slice(0, i) + ratingCard(lkeyOf(t)) + h.slice(i);
   };
 }
+
+{ const _at = ADMPAGES.tournaments; ADMPAGES.tournaments = function () { adoptLeagueSeasons(); return _at.apply(this, arguments); }; }
 // ---------- eFootball competitive system (follows the club's eFOOTBALL COMPETITIVE SYSTEM document) ----------
 // Every official match is one record in `claims` with ef:true: { id, ef, type, mid, tid, season, a, b, sa, sb, st, status, by, to, rej, hist, k, offAt, rating }.
 // Rankings are never stored: they are replayed from the official matches (oldest first), so one result can never add points twice.
@@ -5060,13 +5299,13 @@ ACT.vtdel = async el => { const u = S.get('users', el.dataset.id); if (!await as
     let gone = false;
     const go = () => { if (gone) return; gone = true; location.hash = href.slice(1); setTimeout(() => { t.classList.remove('busy'); stub.classList.remove('play'); try { v.pause(); v.currentTime = 0; } catch (x) {} }, 600); };
     prep(v);
-    v.playbackRate = 2;
+    const up = stub.dataset.clip === 'up'; v.playbackRate = up ? 1 : 2;
     try { v.currentTime = 0; } catch (x) {}
     const p = v.play();
     stub.classList.add('play');
     v.addEventListener('ended', go, { once: true });
-    v.addEventListener('playing', () => setTimeout(go, 2300), { once: true });
-    setTimeout(go, 5000);
+    v.addEventListener('playing', () => setTimeout(go, up ? Math.min(5200, ((v.duration || 3) * 1000) + 250) : 2300), { once: true });
+    setTimeout(go, up ? 7000 : 5000);
     if (p && p.catch) p.catch(() => setTimeout(go, 350));
   });
   window.addEventListener('pageshow', () => document.querySelectorAll('.ticket.busy').forEach(t => { t.classList.remove('busy'); const s = t.querySelector('.tk-stub'); s && s.classList.remove('play'); }));

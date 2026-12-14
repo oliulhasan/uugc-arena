@@ -4617,9 +4617,20 @@ const LEAGUES = [
   { key: 'freefire', gameId: 'freefire', short: 'Free Fire', name: 'Uttara University Free Fire Division League', format: 'solo' },
   { key: 'pubg', gameId: 'pubg', short: 'PUBG Mobile', name: 'Uttara University PUBG Mobile Division League', format: 'solo' },
 ];
-const lkeyOf = t => (t && (t.leagueKey || t.gameId)) || '';
-// every game the club has can run a Division League, always solo (1 player, no squads)
-function syncLeagues() { try { S.all('games').forEach(g => { if (!LEAGUES.some(l => l.gameId === g.id)) LEAGUES.push({ key: g.id, gameId: g.id, short: g.name, name: 'Uttara University ' + g.name + ' Division League', format: 'solo' }); }); } catch (e) {} return LEAGUES; }
+const lkeyOf = t => { const k = (t && (t.leagueKey || t.gameId)) || '', l = LEAGUES.find(x => x.key === k || (x.alts || []).includes(k)); return l ? l.key : k; };
+// every game the club has can run a Division League, always solo (1 player, no squads); a game that matches a built-in league by name joins it instead of making a second card
+const normG = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function syncLeagues() {
+  try {
+    S.all('games').forEach(g => {
+      if (LEAGUES.some(l => l.gameId === g.id || l.key === g.id || (l.alts || []).includes(g.id))) return;
+      const same = LEAGUES.find(l => normG(l.short) === normG(g.name) || normG(l.name).includes(normG(g.name)) && normG(g.name).length > 3);
+      if (same) { same.alts = [...(same.alts || []), g.id]; same.gameId = g.id; return; }
+      LEAGUES.push({ key: g.id, gameId: g.id, short: g.name, name: 'Uttara University ' + g.name + ' Division League', format: 'solo' });
+    });
+  } catch (e) {}
+  return LEAGUES;
+}
 const leagueOf = t => syncLeagues().find(l => l.key === lkeyOf(t)) || null;
 // a season that was made on the Tournaments form (title has "Division League") moves over to the Division Leagues page
 function adoptLeagueSeasons() {
@@ -4676,7 +4687,7 @@ function leagueList() {
   const cards = syncLeagues().map(l => {
     const ss = S.where('tournaments', t => t.league && lkeyOf(t) === l.key).sort(by('startAt', -1)), g = S.get('games', l.gameId);
     return `<div class="card col"><div class="row nw"><div class="grow"><div class="b">${esc(l.name)}</div><div class="sm muted">${l.format === 'solo' ? 'Players play 1v1' : 'Squads play squad vs squad'} · ${plural(ss.length, 'season')}</div></div><button class="btn" data-act="lgnew" data-k="${esc(l.key)}"${g ? '' : ' disabled title="Add this game on Site settings first"'}>${ic('plus', 16)} New season</button></div>
-      ${ss.length ? ss.map(t => { const ms = leagueMatches(t), d = ms.filter(m => m.state === 'published').length; return `<a class="mem" href="#admin-leagues-${esc(t.id)}" style="text-decoration:none;color:inherit"><div class="grow"><div class="b">${esc(t.season || t.title)}</div><div class="xs muted">${plural(seasonEntries(t).length, l.format === 'solo' ? 'player' : 'squad')} · ${d} of ${ms.length} matches played</div></div>${chip(t.status === 'completed' ? 'Finished' : 'Running', t.status === 'completed' ? '' : 'good')}</a>`; }).join('') : '<p class="sm muted">No season yet.</p>'}</div>`;
+      ${ss.length ? ss.map(t => { const ms = leagueMatches(t), d = ms.filter(m => m.state === 'published').length; return `<div class="mem"><a class="grow" href="#admin-leagues-${esc(t.id)}" style="text-decoration:none;color:inherit"><div class="b">${esc(t.season || t.title)}</div><div class="xs muted">${plural(seasonEntries(t).length, l.format === 'solo' ? 'player' : 'squad')} · ${d} of ${ms.length} matches played</div></a>${chip(t.status === 'completed' ? 'Finished' : 'Running', t.status === 'completed' ? '' : 'good')}<button class="iconbtn danger" data-act="tdel" data-id="${esc(t.id)}" aria-label="Delete this season">${ic('trash', 15)}</button></div>`; }).join('') : '<p class="sm muted">No season yet.</p>'}</div>`;
   }).join('');
   const pend = S.all('claims').filter(c => (c.status === 'pending' || c.status === 'disputed')).length;
   return `${admHead('Division Leagues', 'One season per league. Add players, make the divisions, create every match automatically, then set times and result deadlines.')}${pend ? `<div class="notice info" style="margin-bottom:14px">${ic('info', 16)}<span>${plural(pend, 'player-submitted result')} waiting. Open a season to approve them.</span></div>` : ''}<div class="grid g2">${cards}</div>

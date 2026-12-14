@@ -909,6 +909,41 @@ x-fx.fx-ball::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http
 x-fx.fx-ball::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='280'%3E%3Cg transform='translate(124 162) scale(0.4)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3Cg transform='translate(74 41) scale(0.32)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3Cg transform='translate(7 92) scale(0.4)'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23181818' stroke-width='1.6'/%3E%3Cpolygon points='20,12 27,17 24.5,25.5 15.5,25.5 13,17' fill='%23181818'/%3E%3Cpath d='M20 12V3M27 17l8-3M24.5 25.5L30 33M15.5 25.5L10 33M13 17l-8-3' stroke='%23181818' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3C/svg%3E");background-size:200px 280px;opacity:.7;animation:fxa-ballup2 14s linear -5s infinite}
 @keyframes fxa-ballup{from{transform:translate(0,0)}to{transform:translate(20px,-320px)}}
 @keyframes fxa-ballup2{from{transform:translate(0,0)}to{transform:translate(-16px,-280px)}}
+/* live results look: rank movement and knockout bracket */
+.lv-bar{padding:12px 16px 0;display:flex;justify-content:flex-end}
+.mv{font-size:11px;font-weight:800;margin-left:6px;white-space:nowrap}
+.mv.up{color:#4ade80}.mv.dn{color:#f87171}
+.bk-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 18px}
+.bk{display:flex;gap:26px;min-width:max-content;align-items:stretch}
+.bk-c{display:flex;flex-direction:column;width:190px;flex:0 0 190px}
+.bk-h{font:800 11px/1 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;white-space:nowrap}
+.bk-h.gold{color:#f5c451}
+.bk-l{display:flex;flex-direction:column;justify-content:space-around;gap:14px;flex:1}
+.bk-m{position:relative;border:1px solid var(--line2);border-radius:10px;background:var(--glass);overflow:hidden}
+.bk-m::after{content:"";position:absolute;right:-26px;top:50%;width:26px;border-top:2px solid rgba(120,160,255,.45)}
+.bk-c:last-child .bk-m::after{display:none}
+.bk-t{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-size:13px;font-weight:700;color:var(--muted);border-left:3px solid transparent}
+.bk-t+.bk-t{border-top:1px solid var(--line)}
+.bk-t.w{color:var(--ink);border-left-color:#5ec8ff;background:rgba(94,200,255,.08)}
+.bk-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-m.champ{border-color:#f5c451;box-shadow:0 0 18px rgba(245,196,81,.25)}
+.bk-m.champ .bk-t.w{border-left-color:#f5c451;background:rgba(245,196,81,.10)}
+.bk-t b{flex:none}
+.bk-n{flex:1 1 auto;min-width:0}
+.bk-m.champ .bk-t{justify-content:flex-start;gap:10px}
+.bk-m.champ .bk-n{flex:0 1 auto}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.plc{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}
+.plc .inp{min-height:38px;padding:0 8px;text-align:center}
+/* mobile: never squeeze or clip buttons/tabs; rows scroll sideways instead */
+.pill,.tab,.nav a,.btn,.chip{flex:0 0 auto;white-space:nowrap;max-width:none;text-overflow:clip}
+.pills,.tabs,.nav{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pills>*,.tabs>*,.nav>*{flex:0 0 auto}
+.row.nw{flex-wrap:wrap}
+.row.nw>.grow{flex:1 1 220px;min-width:0}
+.row.nw>.btn{flex:0 0 auto}
+.tbl-wrap{-webkit-overflow-scrolling:touch}
+.tbl-wrap table{min-width:640px}
 </style>
 </head><body>
 <div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-stage"><i class="sp-wave"></i><i class="sp-wave w2"></i><i class="sp-wave w3"></i><img class="logo sp-logo" src="logo.png" width="150" height="150" alt=""></div><div class="sp-name">UUGC<i>ARENA</i></div><div class="sp-sub">Uttara University Gaming Club</div><div class="sp-bar"><i></i></div></div></div>
@@ -1708,9 +1743,12 @@ const STAGE_KIND = { group: 'Group stage', knockout: 'Knockout', lobby: 'BR lobb
 const STAGE_PRESETS = ['Group Stage', 'Second Round', 'Quarter-Final', 'Semi-Final', 'Final'];
 const TIE_H2H = [['diff', 'Score difference'], ['for', 'Scores made'], ['wins', 'Most wins'], ['h2h', 'Head to head'], ['seed', 'Slot order']];
 const TIE_BR = [['wins', 'Most first places'], ['kills', 'Most kills'], ['best', 'Best placement'], ['last', 'Last match points'], ['seed', 'Slot order']];
-const DEF_PLACE = { freefire: [12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0], pubg: [15, 12, 10, 8, 6, 4, 2, 1, 0, 0, 0, 0] };
+const DEF_PLACE = { freefire: [12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0], pubg: [15, 12, 10, 8, 6, 4, 2, 1, 0, 0, 0, 0], cod: [15, 12, 10, 8, 6, 5, 4, 3, 2, 1, 0, 0] };
+// solo lobbies hold 48 players, so the placement table is longer; the admin can change it in Scoring rules
+const DEF_PLACE_SOLO = { freefire: [20, 17, 15, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] };
+const placeKey = t => { if (!t) return 'freefire'; if (DEF_PLACE[t.gameId]) return t.gameId; let n = ''; try { const g = game(t.gameId); n = ((g && g.name) || '') + ' ' + (t.gameId || ''); } catch (e) {} return /call.?of.?duty|\bcod/i.test(n) ? 'cod' : /pubg/i.test(n) ? 'pubg' : 'freefire'; };
 const defScoring = t => t && t.mode === 'br'
-  ? { place: DEF_PLACE[t.gameId] || DEF_PLACE.freefire, perKill: 1, tie: ['wins', 'kills', 'best'] }
+  ? { place: (t.format !== 'team' && DEF_PLACE_SOLO[placeKey(t)]) || DEF_PLACE[placeKey(t)], perKill: 1, tie: ['wins', 'kills', 'best'] }
   : { win: 3, draw: 1, loss: 0, tie: t && t.gameId === 'efootball' ? ['played', 'diff', 'for', 'against'] : ['diff', 'for', 'h2h'] };
 const scoringOf = t => ({ ...defScoring(t), ...((t && t.scoring) || {}) });
 const MODE_LBL = { br: 'Battle Royale', h2h: 'Head to head' };
@@ -2787,7 +2825,14 @@ function h2hStandings(t, st, g) {
 // lobby table, battle royale: points of each published match, kills, running total
 function brStandings(t, st, g) {
   const { rows, cols } = groupTable(t, st, g), n = st.qual && st.qual.mode === 'perGroup' ? Math.floor(+st.qual.n) || 0 : 0;
-  return `<div class="tbl-wrap flat"><table class="stt"><thead><tr><th>#</th><th>${t.format === 'team' ? 'Team' : 'Player'}</th>${cols.map(m => `<th title="Match ${m.no}">M${m.no}</th>`).join('')}<th>Kills</th><th>Pts</th></tr></thead><tbody>${rows.length ? rows.map(r => `<tr class="${cols.length && n && r.rank <= n ? 'q' : ''}"><td>${r.rank}</td><td>${entryLink(r.id)}</td>${cols.map(m => `<td>${r.per[m.id] != null ? r.per[m.id] : '–'}</td>`).join('')}<td>${r.kills}</td><td class="pts">${r.pts}</td></tr>`).join('') : `<tr><td colspan="${4 + cols.length}" class="muted" style="text-align:center">Nobody is in this lobby yet.</td></tr>`}</tbody></table></div>`;
+  // rank movement: compare with the table before the latest published match
+  const prev = {}; let upd = '';
+  if (cols.length) {
+    upd = `<div class="lv-bar"><span class="chip warn nd">Match ${cols[cols.length - 1].no} update</span></div>`;
+    if (cols.length > 1) brTable(g.members, S.where('matches', m => m.gid === g.id && m.id !== cols[cols.length - 1].id), scoringOf(t)).rows.forEach(r => { prev[r.id] = r.rank; });
+  }
+  const mv = r => { const p = prev[r.id]; if (p == null || p === r.rank) return ''; return p > r.rank ? `<span class="mv up">▲${p - r.rank}</span>` : `<span class="mv dn">▼${r.rank - p}</span>`; };
+  return upd + `<div class="tbl-wrap flat"><table class="stt"><thead><tr><th>#</th><th>${t.format === 'team' ? 'Team' : 'Player'}</th>${cols.map(m => `<th title="Match ${m.no}">M${m.no}</th>`).join('')}<th>Kills</th><th>Pts</th></tr></thead><tbody>${rows.length ? rows.map(r => `<tr class="${cols.length && n && r.rank <= n ? 'q' : ''}"><td>${r.rank}</td><td>${entryLink(r.id)} ${mv(r)}</td>${cols.map(m => `<td>${r.per[m.id] != null ? r.per[m.id] : '–'}</td>`).join('')}<td>${r.kills}</td><td class="pts">${r.pts}</td></tr>`).join('') : `<tr><td colspan="${4 + cols.length}" class="muted" style="text-align:center">Nobody is in this lobby yet.</td></tr>`}</tbody></table></div>`;
 }
 // a stage: its groups or lobbies with standings, then every fixture and result, then who qualified
 function stagePanel(t, st) {
@@ -2807,6 +2852,16 @@ function stagePanel(t, st) {
   if (st.qualPub && (st.qualified || []).length) h += `<div class="card"><div class="card-h"><h3>Qualified</h3>${cutText(st) ? `<span class="xs muted">${esc(cutText(st))}</span>` : ''}</div><div class="row gap-s">${st.qualified.map(rid => `<span class="chip good" style="height:30px;font-size:13px">${entryLink(rid)}</span>`).join('')}</div></div>`;
   return h;
 }
+// knockout bracket across all knockout stages: one column per round, winner highlighted, champion at the end
+function bracketHtml(t) {
+  const sts = visStages(t).filter(s => s.kind === 'knockout'); if (!sts.length) return '';
+  const cols = [];
+  sts.forEach(st => { const ms = stageMatches(st).filter(m => m.kind === 'h2h'), rs = [...new Set(ms.map(m => m.round || 1))].sort((a, b) => a - b); rs.forEach(r => cols.push({ name: rs.length > 1 ? `${st.name} · R${r}` : st.name, ms: ms.filter(m => (m.round || 1) === r) })); });
+  const real = cols.filter(c => c.ms.length); if (!real.length) return '';
+  const side = (m, rid, sc) => { const w = isPub(m) && winnerOf(m) === rid; return `<div class="bk-t ${w ? 'w' : ''}"><span class="bk-n">${rid ? esc(regName(rid)) : 'TBD'}</span><b>${isPub(m) && rid ? esc(sc) : ''}</b></div>`; };
+  const last = real[real.length - 1], fin = last.ms.length === 1 ? last.ms[0] : null, champ = fin && isPub(fin) ? winnerOf(fin) : null;
+  return `<div class="card pad0 lvres"><div class="card-h" style="padding:14px 16px 0"><h3>Knockout bracket</h3></div><div class="bk-scroll"><div class="bk">${real.map(c => `<div class="bk-c"><div class="bk-h">${esc(c.name)}</div><div class="bk-l">${c.ms.map(m => `<div class="bk-m">${side(m, m.a, m.sa)}${side(m, m.b, m.sb)}</div>`).join('')}</div></div>`).join('')}${fin ? `<div class="bk-c"><div class="bk-h gold">Champion</div><div class="bk-l"><div class="bk-m champ"><div class="bk-t w"><span class="bk-n">${champ ? esc(regName(champ)) : 'TBD'}</span><b>${champ ? '🏆' : ''}</b></div></div></div></div>` : ''}</div></div></div>`;
+}
 // the block on a tournament page: progress, next matches, then the stage the visitor picked
 function compSection(t) {
   const sts = visStages(t); if (!sts.length) return '';
@@ -2818,6 +2873,7 @@ function compSection(t) {
   return `<section class="col gap-l" id="competition"><div class="card col"><div class="card-h" style="margin-bottom:0"><h3>Tournament progress</h3><span class="chip nd">${esc(MODE_LBL[t.mode] || 'Competition')}</span></div>
     <div><div class="row nw sm b"><span class="grow">${total ? `${done} of ${plural(total, 'match', 'matches')} played` : 'Fixtures will appear here'}</span><span class="tnum muted">${pct}%</span></div><div class="meter" style="margin-top:6px"><i style="width:${pct}%"></i></div></div>
     <div class="pills" role="group" aria-label="Stage">${info.map(x => `<button class="pill" aria-pressed="${x.s.id === cur.id}" data-act="cmpstage" data-t="${esc(t.id)}" data-s="${esc(x.s.id)}">${esc(x.s.name)}<span class="xs" style="opacity:.75">${x.total ? `${x.done}/${x.total}` : stLbl[x.state]}</span></button>`).join('')}</div></div>
+    ${bracketHtml(t)}
     ${next.length ? `<div class="card pad0"><div class="card-h" style="padding:14px 16px 0"><h3>Next matches</h3></div>${next.map(fxRow).join('')}</div>` : ''}
     <div class="col gap-l"><div class="row gap-s"><h3>${esc(cur.name)}</h3>${chip(stLbl[stageState(cur)], stageState(cur) === 'live' ? 'live' : stageState(cur) === 'done' ? 'good' : 'info')}<span class="xs muted">${esc(STAGE_KIND[cur.kind])}${cutText(cur) ? ' · ' + esc(cutText(cur)) : ''}</span></div>${stagePanel(t, cur)}</div></section>`;
 }
@@ -4067,6 +4123,7 @@ ACT.cmhist = el => {
 };
 
 // ----- scoring rules of a tournament -----
+const placeN = (t, sc) => Math.min(100, Math.max(12, (sc.place || []).length, ...stagesOf(t.id).filter(x => x.kind === 'lobby').map(x => +x.size || 0), t.format === 'team' ? 12 : 48));
 ACT.cscoring = el => {
   const t = S.get('tournaments', el.dataset.t); if (!t) return;
   closeModals();
@@ -4075,14 +4132,14 @@ ACT.cscoring = el => {
   modal({ wide: true, title: 'Scoring rules', sub: `${esc(t.title)} · ${esc(MODE_LBL[t.mode] || '')}`, submit: 'Save rules',
     body: `<div class="col">${nMs || stagesOf(t.id).length ? `<div class="notice info">${ic('info', 16)}<span>Changing the rules recalculates the points of every match in this tournament. The change is logged and published results keep their history.</span></div>` : ''}
       <div class="fgrid">${br
-        ? `${fld('Points for each placement', inp('place', (sc.place || []).join(', '), { ph: '12, 9, 8, 7, 6, 5, 4, 3, 2, 1' }), { id: 'f-place', full: true, hint: 'In order: 1st place, 2nd place, 3rd place … A placement not listed gets 0 points.' })}${fld('Points per kill', inp('perKill', sc.perKill, { type: 'number', attrs: 'min="0" step="0.5" inputmode="decimal"' }), { id: 'f-perKill' })}`
+        ? `${fld('Points for each kill', inp('perKill', sc.perKill, { type: 'number', attrs: 'min="0" step="0.5" inputmode="decimal"' }), { id: 'f-perKill', full: true, hint: 'Set separately for this tournament. Decimals are fine, for example 0.5.' })}<div class="fld full"><span class="lbl">Points for each position</span><div class="plgrid">${Array.from({ length: placeN(t, sc) }, (_, i) => `<label class="plc"><span>${ord(i + 1)}</span><input class="inp" name="p${i + 1}" type="number" min="0" step="0.5" inputmode="decimal" value="${+(sc.place || [])[i] || 0}" aria-label="Points for ${ord(i + 1)} place"></label>`).join('')}</div><span class="hint">Every position has its own box. Positions beyond the last box get 0 points.</span></div>`
         : `${fld('Win', inp('win', sc.win, { type: 'number', attrs: 'min="0" inputmode="numeric"' }), { id: 'f-win' })}${fld('Draw', inp('draw', sc.draw, { type: 'number', attrs: 'min="0" inputmode="numeric"' }), { id: 'f-draw' })}${fld('Loss', inp('loss', sc.loss, { type: 'number', attrs: 'inputmode="numeric"' }), { id: 'f-loss' })}`}
       ${[0, 1, 2].map(i => fld(`${['First', 'Second', 'Third'][i]} tie-breaker`, sel('tie' + i, tieOpts, (sc.tie || [])[i] || ''), { id: 'f-tie' + i, hint: i === 0 ? 'Used when entries have the same points. If they are still level, the lower slot number ranks first.' : '' })).join('')}</div></div>`,
     onSubmit: f => {
       const next = {};
       if (br) {
-        const place = String(f.place).split(/[,\s]+/).filter(Boolean).map(Number);
-        if (!place.length || place.some(x => !isFinite(x) || x < 0) || place.length > 100) return 'Enter the placement points as numbers separated by commas, for example 12, 9, 8, 7.';
+        const place = []; for (let i = 1; f['p' + i] !== undefined; i++) place.push(f['p' + i] === '' ? 0 : +f['p' + i]);
+        if (!place.length || place.some(x => !isFinite(x) || x < 0)) return 'Every position needs a number of 0 or more.';
         const pk = +f.perKill; if (!isFinite(pk) || pk < 0) return 'Points per kill must be 0 or more.';
         next.place = place; next.perKill = pk;
       } else {

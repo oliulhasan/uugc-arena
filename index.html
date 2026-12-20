@@ -944,6 +944,86 @@ x-fx.fx-ball::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 .row.nw>.btn{flex:0 0 auto}
 .tbl-wrap{-webkit-overflow-scrolling:touch}
 .tbl-wrap table{min-width:640px}
+/* ===== iOS 26 "Liquid Glass" skin (overrides the older glossy glass) ===== */
+:root:root:root{
+  --lg-fill:linear-gradient(145deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.12) 100%);
+  --lg-fill-hi:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.12) 55%,rgba(255,255,255,.18));
+  --lg-blur:blur(26px) saturate(1.9) brightness(1.06);
+  --lg-rim:inset 0 0 0 1px rgba(255,255,255,.22),inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.85),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.35),inset 0 10px 18px -12px rgba(255,255,255,.55);
+  --lg-drop:0 14px 34px -14px rgba(0,10,40,.65),0 2px 6px rgba(0,10,40,.18);
+  --glass:var(--lg-fill); --edge:var(--lg-rim); --shadow:var(--lg-drop);
+  --r:28px; --r2:20px;
+  --lg-tint:rgba(10,132,255,.62); --lg-tint2:rgba(64,170,255,.42);
+}
+
+/* surfaces: clear glass, thin bright rim, deep blur */
+.top,.card,.ticket,.gcard,.stat,.pay-card,.notice,.empty,.champ,.res,.mem,.paybox,.dlg,.toasts>*,.demo-bar,.foot,.kv,.poster,.locknote,.tbl-wrap{
+  background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
+  border:0;box-shadow:var(--lg-rim),var(--lg-drop)}
+.card,.ticket,.gcard,.pay-card,.notice,.empty,.champ,.res,.mem,.paybox,.stat,.tbl-wrap{border-radius:var(--r)}
+.top{border-radius:0 0 30px 30px;box-shadow:var(--lg-rim),0 10px 30px -14px rgba(0,10,40,.7)}
+.foot{border-radius:30px 30px 0 0}
+.lrow{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);border-radius:18px;background:rgba(255,255,255,.05)}
+.dlg{border-radius:34px;background:linear-gradient(150deg,rgba(60,90,160,.50),rgba(14,26,62,.72));-webkit-backdrop-filter:blur(38px) saturate(1.9);backdrop-filter:blur(38px) saturate(1.9)}
+@media (max-width:640px){.dlg{border-radius:34px 34px 0 0;max-width:100%}}
+.ovl{background:rgba(2,8,26,.42);-webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);overflow:hidden}
+.dlg,.dlg>form,.dlg .fgrid,.dlg .fld{min-width:0;max-width:100%;box-sizing:border-box}
+.dlg h2,.dlg h3{letter-spacing:.02em}
+
+/* buttons: translucent capsules; colour is a glass tint, not a gel gradient */
+.btn,.pill,.tab,.iconbtn,.chip,.nav a{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s,color .25s}
+.btn{border:0;border-radius:999px;color:#fff;text-shadow:0 1px 1px rgba(0,20,60,.35);letter-spacing:.01em;font-weight:700;
+  background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.02) 40%),var(--lg-tint);
+  -webkit-backdrop-filter:blur(18px) saturate(1.9);backdrop-filter:blur(18px) saturate(1.9);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),inset 2px 2px 1px -1px rgba(255,255,255,.9),inset -2px -2px 1px -1px rgba(255,255,255,.4),0 12px 26px -12px rgba(10,100,255,.8),0 2px 5px rgba(0,20,60,.25)}
+.btn:hover{transform:scale(1.03);filter:none}
+.btn:active{transform:scale(.95)}
+.btn::after{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.28) 50%,transparent 62%)}
+.btn.ghost,.btn.soft{background:var(--lg-fill-hi);color:var(--ink);text-shadow:none;border:0;
+  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-rim),0 8px 20px -12px rgba(0,10,40,.6)}
+.btn.soft{color:#cfe4ff}
+.btn.ghost:hover,.btn.soft:hover{background:linear-gradient(145deg,rgba(255,255,255,.36),rgba(255,255,255,.14))}
+.btn.hi{background:linear-gradient(145deg,rgba(255,255,255,.4),rgba(255,255,255,.02) 40%),rgba(60,200,255,.62);color:#02203a;text-shadow:none}
+.btn.good{background:linear-gradient(145deg,rgba(255,255,255,.4),rgba(255,255,255,.02) 40%),rgba(40,215,150,.62);color:#03251a;text-shadow:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),inset 2px 2px 1px -1px rgba(255,255,255,.9),0 12px 26px -12px rgba(30,210,140,.8)}
+.btn.danger{background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.02) 40%),rgba(255,70,110,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),inset 2px 2px 1px -1px rgba(255,255,255,.9),0 12px 26px -12px rgba(255,60,100,.8)}
+.btn[disabled],.btn.off{opacity:.45}
+.iconbtn{border:0;background:var(--lg-fill-hi);box-shadow:var(--lg-rim);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+.iconbtn:active{transform:scale(.9)}
+.pill{border:0;background:var(--lg-fill);box-shadow:var(--lg-rim);color:var(--ink2)}
+.pill[aria-pressed="true"]{background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.02) 40%),var(--lg-tint);color:#fff;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),inset 2px 2px 1px -1px rgba(255,255,255,.9),0 8px 18px -10px rgba(10,100,255,.8)}
+.chip{border:0;background:var(--lg-fill);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 1px 1px 1px -.5px rgba(255,255,255,.7)}
+
+/* nav + tabs: one floating glass track, selected item is a lifted glass lens */
+.nav{padding:4px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 2px 6px rgba(0,10,40,.28)}
+.nav a{border-radius:999px;color:var(--ink2)}
+.nav a:hover{background:rgba(255,255,255,.10)}
+.nav a[aria-current="page"]{color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.10));box-shadow:var(--lg-rim),0 6px 14px -8px rgba(0,10,40,.8)}
+.tabs{display:flex;width:max-content;max-width:100%;padding:4px;gap:2px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 2px 6px rgba(0,10,40,.28)}
+.tab{margin:0;border:0;border-radius:999px;color:var(--ink2)}
+.tab[aria-selected="true"]{background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.10));color:#fff;box-shadow:var(--lg-rim),0 6px 14px -8px rgba(0,10,40,.8);border:0}
+.seg label{border:0;border-radius:18px;background:var(--lg-fill);box-shadow:var(--lg-rim)}
+.seg label:has(input:checked){background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.02) 40%),var(--lg-tint);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),inset 2px 2px 1px -1px rgba(255,255,255,.9)}
+
+/* inputs: recessed glass wells */
+input,select,textarea,.inp,.sel,.txa{border:0;border-radius:20px;background:rgba(255,255,255,.08);color:var(--ink);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 3px 8px rgba(0,10,40,.35),inset 0 -1px 0 rgba(255,255,255,.12)}
+input:focus,select:focus,textarea:focus,.inp:focus,.sel:focus,.txa:focus{background:rgba(255,255,255,.13);
+  box-shadow:inset 0 0 0 1.5px rgba(120,190,255,.9),inset 0 3px 8px rgba(0,10,40,.3),0 0 0 4px rgba(10,132,255,.28)}
+input[type=file]{padding:6px}
+input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:999px;padding:9px 16px;font:700 14px var(--f-body);color:#fff;cursor:pointer;
+  background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.02) 40%),var(--lg-tint);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),inset 2px 2px 1px -1px rgba(255,255,255,.9)}
+.fld>label,.fld>.lbl{letter-spacing:.01em}
+input[type=checkbox],input[type=radio]{accent-color:#0a84ff}
+
+/* toasts as floating glass capsules */
+.toast{background:var(--lg-fill-hi);color:var(--ink);border-radius:999px;box-shadow:var(--lg-rim),var(--lg-drop);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+.toast.bad{background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.02) 40%),rgba(255,70,110,.7);color:#fff}
+.toast.good{background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.02) 40%),rgba(40,215,150,.7);color:#03251a}
+
+@media (prefers-reduced-transparency:reduce){
+  .top,.card,.dlg,.btn,.pill,.nav,.tabs,input,select,textarea{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(20,40,80,.92)}
+}
 </style>
 </head><body>
 <div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-stage"><i class="sp-wave"></i><i class="sp-wave w2"></i><i class="sp-wave w3"></i><img class="logo sp-logo" src="logo.png" width="150" height="150" alt=""></div><div class="sp-name">UUGC<i>ARENA</i></div><div class="sp-sub">Uttara University Gaming Club</div><div class="sp-bar"><i></i></div></div></div>
@@ -1427,6 +1507,14 @@ const SESSION = { userId: null };
 const SKEY = 'uugc-session';
 const me = () => S.get('users', SESSION.userId);
 const game = id => S.get('games', id) || { id, name: 'Game', glyph: '?', color: 'var(--g-def)', maxTeam: 5, minTeam: 1, idLabel: 'In-game ID' };
+// ID label that always names the game, e.g. "Free Fire UID", "Call of Duty Character ID"
+const idLbl = g => {
+  let l = String(g.idLabel || '').trim() || 'ID';
+  const nm = String(g.name || '').trim();
+  if (/^free\s*fire$/i.test(nm) || g.id === 'freefire') l = l.replace(/\bID$/i, 'UID');
+  if (nm && l.toLowerCase().indexOf(nm.toLowerCase()) < 0) l = nm + ' ' + l;
+  return l;
+};
 const gStyle = g => `--g:${g.color}`;
 const userName = id => { const u = S.get('users', id); return u ? u.gamertag : 'Unknown'; };
 
@@ -2999,7 +3087,7 @@ ACT.register = el => {
     title: paid ? 'Register and pay' : 'Register', submit: paid ? 'Register and submit payment' : 'Confirm registration', wide: paid,
     sub: `${esc(t.title)} · ${t.kind === 'free' ? 'Free entry' : money(t.fee)}`,
     body: `<div class="col">${team ? `<div class="row nw">${teamLogo(team)}<div class="b">${esc(team.name)}</div>${chip(plural(team.members.length, 'player'), '', true)}</div>${roster}` : `<div class="row nw">${avatar(u)}<div class="b">${esc(u.gamertag)}</div></div>`}
-      ${needId ? fld(esc(g.idLabel), inp('igid', '', { ph: 'Your in-game ID' }), { id: 'f-igid', hint: 'Saved to your profile so admins can find you in the lobby.' }) : ''}
+      ${needId ? fld(esc(idLbl(g)), inp('igid', '', { ph: 'Enter your ' + idLbl(g) }), { id: 'f-igid', hint: 'Saved to your profile so admins can find you in the lobby.' }) : ''}
       ${paid ? payBox(t.fee, 'to hold and confirm your slot') : ''}${paid ? `<p class="xs muted">Your slot is held right away and other teams see it as under review until an admin verifies the payment.</p>` : ''}
       <label class="chk"><input type="checkbox" name="agree"><span>I have read the rules and will be online at the start time.</span></label></div>`,
     onSubmit: async f => {
@@ -3009,7 +3097,7 @@ ACT.register = el => {
       if (slotsLeft(t2) === 0) return 'The last slot was just taken or is under review.';
       if (needId) {
         const v = (f.igid || '').trim();
-        if (v.length < 4) return `Enter your ${g.idLabel}.`;
+        if (v.length < 4) return `Enter your ${idLbl(g)}.`;
         S.patch('users', u2.id, { ids: { ...(u2.ids || {}), [g.id]: v } });
       }
       if (paid) { const pe = payCheck(f); if (pe) return pe; }
@@ -3089,7 +3177,7 @@ ROUTES.player = id => {
     <div class="card pad0"><div class="card-h" style="padding:16px 18px 0"><h3>Teams</h3></div>${teams.length ? teams.map(t => `<a class="mem" href="#team-${esc(t.id)}" style="text-decoration:none;color:inherit">${teamLogo(t, 'sm')}<div class="grow"><div class="b">${esc(t.name)}</div><div class="xs muted">${esc(game(t.gameId).name)} · ${t.captainId === u.id ? 'Captain' : 'Member'}</div></div>${lockInfo(t) ? chip('Roster locked', 'warn') : ''}</a>`).join('') : '<p class="muted" style="padding:8px 18px 18px">Not in a team yet.</p>'}</div>
     ${playerHistory(regs)}${matchHistoryCard(regs.map(r => r.id))}
   </div><div class="col gap-l">
-    <div class="card"><h4 style="margin-bottom:10px">Gaming profile</h4>${ids.length ? `<dl class="kv">${ids.map(([g, v2]) => `<dt>${esc(g.idLabel)}</dt><dd class="mono">${esc(v2)}</dd>`).join('')}</dl>` : '<p class="sm muted">No in-game IDs added.</p>'}</div>
+    <div class="card"><h4 style="margin-bottom:10px">Gaming profile</h4>${ids.length ? `<dl class="kv">${ids.map(([g, v2]) => `<dt>${esc(idLbl(g))}</dt><dd class="mono">${esc(v2)}</dd>`).join('')}</dl>` : '<p class="sm muted">No in-game IDs added.</p>'}</div>
     ${contactCard(u)}${priv ? `<div class="card"><h4 style="margin-bottom:10px">Private details</h4><dl class="kv"><dt>Student ID</dt><dd class="mono">${esc(u.studentId)}</dd><dt>Mobile</dt><dd class="mono">${esc(u.phone)}</dd></dl><p class="xs muted" style="margin-top:8px">Only you and club admins can see this.</p></div>` : ''}
     <div class="card"><h4 style="margin-bottom:10px">Friends</h4>${friends.length ? `<div class="col gap-s">${friends.slice(0, 8).map(f => `<a class="row nw" href="#player-${esc(f.id)}" style="text-decoration:none;color:inherit">${avatar(f, 'sm')}<span class="b">${esc(f.gamertag)}</span></a>`).join('')}</div>` : '<p class="sm muted">No friends yet.</p>'}</div>
   </div></div></div>`;
@@ -3269,7 +3357,7 @@ ROUTES.me = tab => {
     body = `<div class="card pad0">${regs.length ? regs.map(myRegRow).join('') : empty('No registrations yet', 'Pick a tournament and join in.', '<a class="btn" href="#tournaments">Browse tournaments</a>')}</div>
       ${pays.length ? `<div class="sect">${sectH('My payments')}<div class="tbl-wrap"><table class="tbl" data-hd="1"><thead><tr><th>Date</th><th>For</th><th>Method</th><th>TrxID</th><th class="right">Amount</th><th>Status</th></tr></thead><tbody>${pays.map(p => { const r = S.get('registrations', p.registrationId), t = r && S.get('tournaments', r.tournamentId); return `<tr><td>${fmtDate(p.createdAt)}</td><td>${p.kind === 'change' ? 'Instant team change' : esc(t ? t.title : '—')}</td><td>${pmBadge(p.method)}</td><td class="mono">${esc(p.trxId)}</td><td class="right tnum">${money(p.amount)}</td><td>${chip(PSTAT[p.status].label, PSTAT[p.status].cls)}</td></tr>`; }).join('')}</tbody></table></div></div>` : ''}`;
   } else {
-    const ids = S.all('games').map(g => `<dt>${esc(g.idLabel)}</dt><dd class="mono">${esc((u.ids || {})[g.id] || '—')}</dd>`).join('');
+    const ids = S.all('games').map(g => `<dt>${esc(idLbl(g))}</dt><dd class="mono">${esc((u.ids || {})[g.id] || '—')}</dd>`).join('');
     body = `<div class="split"><div class="col gap-l">
       ${invs.length || fin.length || due.length || fill.length ? `<div class="card"><h3 style="margin-bottom:10px">Needs your attention</h3><div class="col gap-s">${fill.map(r => `<a href="#team-${esc(r.teamId)}">Complete ${esc(r.teamName)}: ${haveOf(r)} of ${r.need}${bookState(r) === 'countdown' ? ' · ' + cdSpan(r.completeBy) + ' left' : ' · time is over'}</a>`).join('')}${invs.length ? `<a href="#me-teams">${plural(invs.length, 'team invite')} waiting</a>` : ''}${fin.length ? `<a href="#me-friends">${plural(fin.length, 'friend request')} waiting</a>` : ''}${due.length ? `<a href="#me-registrations">${plural(due.length, 'payment')} due</a>` : ''}</div></div>` : ''}
       <div class="card pad0"><div class="card-h" style="padding:16px 18px 0"><h3>Upcoming for you</h3></div>${regs.filter(r => (S.get('tournaments', r.tournamentId) || {}).status !== 'completed').slice(0, 4).map(myRegRow).join('') || '<p class="muted" style="padding:8px 18px 18px">Nothing yet. <a href="#tournaments">Find a tournament</a>.</p>'}</div></div>
@@ -3284,7 +3372,7 @@ ACT.editprofile = () => {
     title: 'Edit profile', submit: 'Save profile',
     body: `<div class="col"><div class="fgrid">${fld('Full name', inp('name', u.name), { id: 'f-name' })}${fld('Gamertag', inp('gamertag', u.gamertag, { max: 20 }), { id: 'f-gamertag' })}${fld('Department', deptSel(u.dept, !u.dept), { id: 'f-dept' })}${fld('Mobile number', inp('phone', u.phone, { type: 'tel' }), { id: 'f-phone' })}${fld('Facebook profile link', inp('fb', u.fb || '', { type: 'url', ph: 'https://www.facebook.com/your.name' }), { id: 'f-fb' })}</div>
       ${fld('Bio', inp('bio', u.bio || '', { max: 160, ph: 'Main role, favourite mode…' }), { id: 'f-bio' })}${fld('Profile picture', imgField('avatar', u.avatar, { max: 160, hd: true, hint: 'PNG or JPG. Choose a clear photo of your face and shoulders.' }))}
-      <div class="eyebrow">In-game IDs</div><div class="fgrid">${S.all('games').map(g => fld(esc(g.idLabel), inp('id_' + g.id, (u.ids || {})[g.id] || ''), { id: 'f-id_' + g.id })).join('')}</div></div>`,
+      <div class="eyebrow">In-game IDs</div><div class="fgrid">${S.all('games').map(g => fld(esc(idLbl(g)), inp('id_' + g.id, (u.ids || {})[g.id] || '', { ph: 'Enter your ' + idLbl(g) }), { id: 'f-id_' + g.id })).join('')}</div></div>`,
     onSubmit: async f => {
       const gt = f.gamertag.trim();
       if (f.name.trim().length < 3) return 'Enter your full name.';
@@ -5302,9 +5390,9 @@ ACT.gcsend = el => {
   const v = me(), d = DB.claims[el.dataset.id]; if (!v || !d || !gcMine(d, v)) return;
   if (['official', 'cancelled', 'review'].includes(d.status) || (d.status === 'submitted' && d.by !== v.id) || (d.status === 'rejected' && d.by !== v.id)) return toast('This match cannot take a result now.', 'bad');
   modal({ title: 'Send the result', sub: `${esc(efNm(d.a))} vs ${esc(efNm(d.b))}`, submit: 'Send',
-    body: `<div class="col"><div class="row" style="gap:10px"><div class="grow">${fld(esc(efNm(d.a)) + ' score', inp('sa', d.sa != null ? d.sa : '', { type: 'number', min: 0, max: 999 }), { id: 'f-sa' })}</div><div class="grow">${fld(esc(efNm(d.b)) + ' score', inp('sb', d.sb != null ? d.sb : '', { type: 'number', min: 0, max: 999 }), { id: 'f-sb' })}</div></div><p class="xs muted">Your opponent will be asked to Confirm or Reject. It counts only after that.</p></div>`,
+    body: `<div class="col"><div class="row" style="gap:10px"><div class="grow">${fld(esc(efNm(d.a)) + ' rounds won', inp('sa', d.sa != null ? d.sa : '', { type: 'number', min: 0, max: 999 }), { id: 'f-sa' })}</div><div class="grow">${fld(esc(efNm(d.b)) + ' score', inp('sb', d.sb != null ? d.sb : '', { type: 'number', min: 0, max: 999 }), { id: 'f-sb' })}</div></div><p class="xs muted">Your opponent will be asked to Confirm or Reject. It counts only after that.</p></div>`,
     onSubmit: f => {
-      const sa = Math.floor(+f.sa), sb = Math.floor(+f.sb); if (!(sa >= 0 && sb >= 0) || f.sa === '' || f.sb === '') return 'Enter both scores (0 or more).';
+      const sa = Math.floor(+f.sa), sb = Math.floor(+f.sb); if (!(sa >= 0 && sb >= 0) || f.sa === '' || f.sb === '') return 'Enter the rounds won by both players (0 or more).';
       const cur = DB.claims[d.id] || d; S.put('claims', { ...cur, sa, sb, by: v.id, to: gcOpp(d, v), status: 'submitted', at: Date.now(), reason: '', hist: efHist(cur, efNm(v.id), cur.status === 'rejected' ? 'corrected' : 'submitted', `${sa}-${sb}`) });
       toast('Sent. Your opponent will be asked to confirm.', 'good');
     } });
@@ -5343,7 +5431,7 @@ ROUTES.challenge = arg => {
   ${v ? `<div class="card" style="margin-top:14px"><h3>My challenges</h3>${open || '<p class="sm muted">Nothing waiting.</p>'}${hist ? `<h4 style="margin-top:12px">Played</h4>${hist}` : ''}</div>` : ''}
   <div class="card pad0" style="margin-top:14px"><div class="card-h" style="padding:14px 16px 0"><h3>${esc(g.name)} challenge ranking</h3></div>${board}</div></div>`;
 };
-NAV.splice(4, 0, ['challenge', 'Challenge']);
+NAV.splice(2, 0, ['challenge', 'Challenge']);
 // inbox for the other games
 const gcInbox = v => (!v ? '' : S.all('claims').filter(d => d.ef && d.gid && ((d.status === 'challenge' && d.b === v.id) || (d.status === 'submitted' && d.to === v.id) || (d.status === 'rejected' && d.by === v.id))).slice(0, 4).map(d => { const g = S.get('games', d.gid); return `<div class="notice info" style="margin-bottom:8px">${ic('info', 16)}<span class="grow">${d.status === 'challenge' ? `<b>${esc(efNm(d.a))}</b> challenged you${g ? ' in ' + esc(g.name) : ''}.` : d.status === 'submitted' ? `<b>${esc(efNm(d.by))}</b> sent <b>${esc(efNm(d.a))} ${esc(d.sa)}-${esc(d.sb)} ${esc(efNm(d.b))}</b>.` : 'Your result was rejected. Please correct it.'}</span><a class="btn sm" href="#challenge-${esc(d.gid)}">Open</a></div>`; }).join(''));
 Object.keys(ROUTES).filter(k => k !== 'admin').forEach(k => { const f = ROUTES[k]; if (typeof f !== 'function') return; ROUTES[k] = function () { const h = f.apply(this, arguments), b = gcInbox(me()); return typeof h === 'string' && b ? `<div class="wrap" style="padding-top:14px">${b}</div>` + h : h; }; });

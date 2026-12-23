@@ -2650,7 +2650,7 @@ ACT.login = () => {
       ${ENV.club ? '' : `<div class="notice info">${ic('info', 16)}<span>Demo players all use the password <b class="mono">${DEMO_PW}</b>. Rakib Hasan is Student ID <b class="mono">2321101</b>.</span></div>`}
       <p class="sm muted">Forgot your password? <button type="button" class="linkbtn" data-act="forgot">What to do</button></p>
       <p class="sm muted">New here? <button type="button" class="linkbtn" data-act="signup">Create a player account</button></p></div>`,
-    onSubmit: async f => { if (ACT.adminTry && /^admin/i.test(String(f.sid || '').trim())) return ACT.adminTry(String(f.sid).trim().toLowerCase(), String(f.pw || '')); const e = await logIn(f.sid, f.pw); if (e) return e; toast('Welcome back, ' + me().gamertag + '!', 'good'); if (me().mustChange) forceNewPassword(); },
+    onSubmit: async f => { if (ACT.adminTry && /[a-z_.-]/i.test(String(f.sid || '').trim())) return ACT.adminTry(String(f.sid).trim().toLowerCase(), String(f.pw || '')); const e = await logIn(f.sid, f.pw); if (e) return e; toast('Welcome back, ' + me().gamertag + '!', 'good'); if (me().mustChange) forceNewPassword(); },
   });
 };
 ACT.signup = () => {

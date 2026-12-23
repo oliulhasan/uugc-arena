@@ -2715,8 +2715,19 @@ function resultCard(r) {
     const [a, b] = r.rows, aw = +a.score > +b.score, bw = +b.score > +a.score;
     return `<div class="res"${g ? ` style="${gStyle(g)}"` : ''}>${head}<div class="vs"><span class="b ${aw ? 'win' : ''}">${esc(a.name)}</span><b class="sc tnum">${esc(a.score)} – ${esc(b.score)}</b><span class="b right ${bw ? 'win' : ''}">${esc(b.name)}</span></div></div>`;
   }
-  const rows = r.rows.slice().sort((x, y) => y.score - x.score);
-  return `<div class="res"${g ? ` style="${gStyle(g)}"` : ''}>${head}<table class="stand"><thead><tr><th>#</th><th>Name</th><th>Points</th></tr></thead><tbody>${rows.map((x, i) => `<tr><td class="tnum">${i + 1}</td><td${i === 0 ? ' class="b"' : ''}>${esc(x.name)}</td><td>${esc(x.score)}</td></tr>`).join('')}</tbody></table></div>`;
+  if (r.kind === 'total') {
+    const rows = r.rows.slice().sort((x, y) => y.score - x.score || (y.kills || 0) - (x.kills || 0)), hs = rows.some(x => x.surv != null), hk = rows.some(x => x.kills != null), hb = rows.some(x => x.booyah != null);
+    return `<div class="res"${g ? ` style="${gStyle(g)}"` : ''}>${head}<div style="overflow-x:auto"><table class="stand"><thead><tr><th>#</th><th>Team</th>${hs ? '<th>Survival</th>' : ''}${hk ? '<th>Kills</th>' : ''}<th>Total</th>${hb ? '<th>Booyah</th>' : ''}</tr></thead><tbody>${rows.map((x, i) => `<tr><td class="tnum">${i + 1}</td><td${i === 0 ? ' class="b"' : ''}>${esc(x.name)}</td>${hs ? `<td class="tnum">${esc(x.surv == null ? '–' : x.surv)}</td>` : ''}${hk ? `<td class="tnum">${esc(x.kills == null ? '–' : x.kills)}</td>` : ''}<td class="b tnum">${esc(x.score)}</td>${hb ? `<td class="tnum">${esc(x.booyah == null ? '–' : x.booyah)}</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
+  }
+  const rows = r.rows.slice().sort((x, y) => y.score - x.score), hk = rows.some(x => x.kills != null);
+  return `<div class="res"${g ? ` style="${gStyle(g)}"` : ''}>${head}<table class="stand"><thead><tr><th>#</th><th>Team</th>${hk ? '<th>Kills</th>' : ''}<th>Points</th></tr></thead><tbody>${rows.map((x, i) => `<tr><td class="tnum">${i + 1}</td><td${i === 0 ? ' class="b"' : ''}>${esc(x.name)}</td>${hk ? `<td class="tnum">${esc(x.kills == null ? '–' : x.kills)}</td>` : ''}<td>${esc(x.score)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+// overall table: adds up points (and kills) per team name across all hand-typed standings of one tournament
+function overallCard(list) {
+  const tb = list.filter(r => r.kind === 'table' || !r.kind); if (tb.length < 2) return '';
+  const m = new Map(); tb.forEach(r => (r.rows || []).forEach(x => { const k = String(x.name).trim().toLowerCase(), o = m.get(k) || { name: x.name, pts: 0, kills: 0, hk: false, n: 0 }; o.pts += +x.score || 0; if (x.kills != null) { o.kills += +x.kills; o.hk = true; } o.n++; m.set(k, o); }));
+  const rows = [...m.values()].sort((a, b) => b.pts - a.pts || b.kills - a.kills), hk = rows.some(x => x.hk);
+  return `<div class="res"><div class="row"><span class="b grow">Overall standings</span><span class="xs muted">${plural(tb.length, 'match', 'matches')} added up</span></div><table class="stand"><thead><tr><th>#</th><th>Team</th><th>Played</th>${hk ? '<th>Kills</th>' : ''}<th>Total points</th></tr></thead><tbody>${rows.map((x, i) => `<tr><td class="tnum">${i + 1}</td><td${i === 0 ? ' class="b"' : ''}>${esc(x.name)}</td><td class="tnum">${x.n}</td>${hk ? `<td class="tnum">${x.kills}</td>` : ''}<td class="b">${x.pts}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function champCard(c) {
   const t = S.get('tournaments', c.tournamentId), g = t ? game(t.gameId) : game('x');
@@ -2830,7 +2841,7 @@ ROUTES.tournament = id => {
     <div class="card about${t.poster ? ' has-poster' : ''}">${t.poster ? `<button type="button" class="poster" data-act="zoom" data-id="${esc(t.id)}" data-k="poster" aria-label="Enlarge the poster"><img src="${esc(t.poster)}" alt="Poster for ${esc(t.title)}" decoding="async">${glassHtml(t.cfx != null ? t.cfx : t.fx)}<span class="zm" aria-hidden="true">${ic('expand', 15)}</span></button>` : ''}<div><h3 style="margin-bottom:10px">About</h3><p class="prose">${esc(t.desc)}</p></div></div>
     ${rules.length ? `<div class="card"><h3 style="margin-bottom:12px">Rules</h3><ol class="steps">${rules.map(r => `<li><span>${esc(r)}</span></li>`).join('')}</ol></div>` : ''}
     <div class="card"><h3 style="margin-bottom:6px">Key dates</h3><dl class="kv">${t.openAt ? `<dt>Registration opens</dt><dd>${fmtDT(t.openAt)}</dd>` : ''}${t.closeAt ? `<dt>Registration closes</dt><dd>${fmtDT(t.closeAt)}</dd>` : ''}<dt>Match start</dt><dd>${fmtDT(t.startAt)}</dd></dl></div>
-    ${champ ? champCard(champ) : ''}${results.length ? `<div><h3 style="margin-bottom:12px">Results</h3><div class="col">${results.join('')}</div></div>` : ''}
+    ${champ ? champCard(champ) : ''}${results.length ? `<div><h3 style="margin-bottom:12px">Results</h3><div class="col">${overallCard(results)}${results.map(resultCard).join('')}</div></div>` : ''}
     <div class="card pad0"><div class="card-h" style="padding:16px 18px 0"><h3>${t.format === 'team' ? 'Confirmed squads' : 'Confirmed players'}</h3><span class="chip nd">${regs.length} of ${t.slots}</span></div>${regs.length ? regs.map(entrantRow).join('') : '<p class="muted" style="padding:6px 18px 18px">No confirmed entries yet.</p>'}${held.length ? `<div class="sub-h">Slots under review</div>${held.map(holdRow).join('')}` : ''}</div>
   </div>${regPanel(t)}</div></div>`;
 };
@@ -3523,7 +3534,7 @@ ADMPAGES.tournaments = () => {
     return `<tr><td><div class="row nw">${pic ? `<img class="tthumb" src="${esc(pic)}" alt="">` : ''}<div><div class="b"><a href="#tournament-${esc(t.id)}" style="color:inherit">${esc(t.title)}</a></div><div class="row gap-s">${gtag(g)}<span class="xs muted">${t.format === 'team' ? 'Squad' : 'Solo'}${t.mode ? ' · ' + MODE_LBL[t.mode] : ''}</span></div></div></div></td>
       <td class="b tnum">${t.kind === 'free' ? 'Free' : money(t.fee)}</td><td class="tnum">${t.slots - slotsLeft(t)} / ${t.slots}${slotInfo(t).review ? `<div class="xs muted">${slotInfo(t).review} under review</div>` : ''}</td>
       <td><select class="sel" style="min-height:36px;min-width:150px" data-change="tstat" data-id="${esc(t.id)}" aria-label="Status of ${esc(t.title)}">${BASE_STATUSES.map(([k, l]) => `<option value="${k}"${t.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select>${eff !== t.status ? `<div class="xs muted" style="margin-top:4px">Showing as ${STATUS[eff].label}</div>` : ''}</td>
-      <td class="muted">${fmtDate(t.startAt)}</td><td class="acts"><a class="iconbtn" href="#admin-comp-${esc(t.id)}" aria-label="Groups, fixtures and results" title="Groups, fixtures and results">${ic('layers', 15)}</a><button class="iconbtn" data-act="tedit" data-id="${esc(t.id)}" aria-label="Edit">${ic('edit', 15)}</button><button class="iconbtn danger" data-act="tdel" data-id="${esc(t.id)}" aria-label="Delete">${ic('trash', 15)}</button></td></tr>`;
+      <td class="muted">${fmtDate(t.startAt)}</td><td class="acts"><button class="iconbtn" data-act="addresult" data-id="${esc(t.id)}" aria-label="Add a result by hand" title="Add a result by hand (any team name)">${ic('list', 15)}</button><a class="iconbtn" href="#admin-comp-${esc(t.id)}" aria-label="Groups, fixtures and results" title="Groups, fixtures and results">${ic('layers', 15)}</a><button class="iconbtn" data-act="tedit" data-id="${esc(t.id)}" aria-label="Edit">${ic('edit', 15)}</button><button class="iconbtn danger" data-act="tdel" data-id="${esc(t.id)}" aria-label="Delete">${ic('trash', 15)}</button></td></tr>`;
   }).join('') : `<tr><td colspan="6" style="padding:26px;text-align:center" class="muted">No tournaments yet. Create the first one.</td></tr>`}</tbody></table></div>`;
 };
 CHG.tstat = el => { S.patch('tournaments', el.dataset.id, { status: el.value }); toast('Status updated.', 'good'); };
@@ -3729,14 +3740,35 @@ function parseRows(text, kind) {
   if (rows.length < 2) return 'Add at least two lines.';
   return rows;
 }
-CRUD.results = { col: 'results', noun: 'result', title: 'Match results', sub: 'Head-to-head scores or full standings.', add: 'Add result', none: 'No results yet.', rows: () => S.all('results').sort(by('at', -1)),
-  cols: [['Result', r => `<span class="b">${esc(r.title)}</span>`], ['Tournament', r => esc((S.get('tournaments', r.tournamentId) || {}).title || '—')], ['Type', r => r.kind === 'versus' ? 'Head to head' : 'Standings'], ['Date', r => `<span class="muted">${fmtDate(r.at)}</span>`]],
-  form(r) {
+const RES_ROWS = 14;
+function rowsFromForm(f, kind) {
+  const rows = [];
+  for (let i = 0; i < RES_ROWS; i++) {
+    let name = String(f['tn' + i] || '').trim(), sc = String(f['tp' + i] || '').trim(), k = String(f['tk' + i] || '').trim();
+    if (!name && !sc && !k) continue;
+    const sv = String(f['ts' + i] || '').trim(), bo = String(f['tb' + i] || '').trim();
+    if (!name) return 'Row ' + (i + 1) + ': write the team name.';
+    if (kind === 'total' && sc === '' && sv !== '' && k !== '') sc = String(+sv + +k);
+    if (sc === '' || isNaN(+sc)) return 'Row ' + (i + 1) + ': write the points for ' + name + '.';
+    if (k !== '' && isNaN(+k)) return 'Row ' + (i + 1) + ': kills must be a number.';
+    if ((sv !== '' && isNaN(+sv)) || (bo !== '' && isNaN(+bo))) return 'Row ' + (i + 1) + ': survival and booyah must be numbers.';
+    const r = { name, score: +sc }; if (k !== '') r.kills = +k; if (sv !== '') r.surv = +sv; if (bo !== '') r.booyah = +bo; rows.push(r);
+  }
+  if (kind === 'versus' && rows.length !== 2) return 'A head-to-head result needs exactly two teams.';
+  if (rows.length < 2) return 'Add at least two teams.';
+  return rows;
+}
+CRUD.results = { col: 'results', noun: 'result', title: 'Match results', sub: 'Add results by hand, even for teams that never registered on the website. Only a team name and points are needed.', add: 'Add result', none: 'No results yet.', rows: () => S.all('results').sort(by('at', -1)),
+  cols: [['Result', r => `<span class="b">${esc(r.title)}</span>`], ['Tournament', r => esc((S.get('tournaments', r.tournamentId) || {}).title || '—')], ['Type', r => r.kind === 'versus' ? 'Head to head' : r.kind === 'total' ? 'Final total · ' + plural((r.rows || []).length, 'team') : 'Standings · ' + plural((r.rows || []).length, 'team')], ['Date', r => `<span class="muted">${fmtDate(r.at)}</span>`]],
+  form(r, tid) {
     if (!S.all('tournaments').length) return toast('Create a tournament first.', 'bad');
-    const x = r || { tournamentId: tOpts()[0][0], title: '', kind: 'table', rows: [] };
-    modal({ title: r ? 'Edit result' : 'Add result', submit: r ? 'Save result' : 'Publish result', body: `<div class="col">${fld('Tournament', sel('tournamentId', tOpts(), x.tournamentId), { id: 'f-tournamentId' })}${fld('Round or match', inp('title', x.title, { ph: 'Grand Final · Overall' }), { id: 'f-title' })}${fld('Type', seg('kind', [['versus', 'Head to head'], ['table', 'Standings']], x.kind))}${fld('Scores', txa('rows', x.rows.map(a => `${a.name}, ${a.score}`).join('\n'), { rows: 5, ph: 'Night Raiders, 142\nVelocity Esports, 128' }), { id: 'f-rows', hint: 'One line each: name, score. Standings are sorted by score.' })}</div>`,
-      onSubmit: f => { if (f.title.trim().length < 2) return 'Name the round or match.'; const rows = parseRows(f.rows, f.kind); if (typeof rows === 'string') return rows; S.put('results', { ...(r || { id: uid('rs'), at: Date.now() }), tournamentId: f.tournamentId, title: f.title.trim(), kind: f.kind, rows }); toast('Result saved.', 'good'); } });
+    const x = r || { tournamentId: tid || tOpts()[0][0], title: '', kind: 'table', rows: [] };
+    if (!r) { const prev = S.where('results', q => q.tournamentId === x.tournamentId && q.kind === 'table').sort(by('at', -1)); if (prev.length) { x.rows = (prev[0].rows || []).map(w => ({ name: w.name })); x.title = 'Match ' + (prev.length + 1); } else x.title = 'Match 1'; }
+    const grid = Array.from({ length: RES_ROWS }, (_, i) => { const w = x.rows[i] || {}; return `<div class="row nw" style="gap:6px"><span class="xs muted tnum" style="min-width:20px">${i + 1}</span><div style="flex:3;min-width:0">${inp('tn' + i, w.name || '', { ph: 'Team name' })}</div><div style="flex:1;min-width:0">${inp('ts' + i, w.surv == null ? '' : w.surv, { ph: 'Survival' })}</div><div style="flex:1;min-width:0">${inp('tk' + i, w.kills == null ? '' : w.kills, { ph: 'Kills' })}</div><div style="flex:1;min-width:0">${inp('tb' + i, w.booyah == null ? '' : w.booyah, { ph: 'Booyah' })}</div><div style="flex:1;min-width:0">${inp('tp' + i, w.score == null ? '' : w.score, { ph: 'Total' })}</div></div>`; }).join('');
+    modal({ title: r ? 'Edit result' : 'Add result', submit: r ? 'Save result' : 'Publish result', body: `<div class="col">${fld('Tournament', sel('tournamentId', tOpts(), x.tournamentId), { id: 'f-tournamentId' })}${fld('Round or match', inp('title', x.title, { ph: 'Match 1 · Final standings' }), { id: 'f-title' })}${fld('Type', seg('kind', [['table', 'Standings'], ['total', 'Final total'], ['versus', 'Head to head']], x.kind))}<div class="fld"><label class="lbl">Teams</label><div class="col" style="gap:6px">${grid}</div><div class="xs muted" style="margin-top:6px">Type any team name, no logo or registration needed. Team names are copied from the previous match, so you only fill kills and points. Kills is optional. Leave unused rows empty. Standings are sorted by points. Head to head uses the first two rows. <b>Final total</b>: for several matches played together, type each team's combined Survival points, Kills and Booyah count. Total is added up for you (Survival + Kills) if you leave it empty.</div></div></div>`,
+      onSubmit: f => { if (f.title.trim().length < 2) return 'Name the round or match.'; const rows = rowsFromForm(f, f.kind); if (typeof rows === 'string') return rows; S.put('results', { ...(r || { id: uid('rs'), at: Date.now() }), tournamentId: f.tournamentId, title: f.title.trim(), kind: f.kind, rows }); toast('Result saved.', 'good'); } });
   } };
+ACT.addresult = el => CRUD.results.form(null, el.dataset.id);
 ADMPAGES.results = () => crudPage('results');
 
 // champions and MVPs

@@ -2544,7 +2544,7 @@ const brand = () => `<a class="brand" href="#home" aria-label="UUGC ARENA home">
 function topbar(name) {
   const u = me(), cur = NAVMAP[name] || name;
   const links = NAV.map(([k, l]) => `<a href="#${k}"${cur === k ? ' aria-current="page"' : ''}>${l}</a>`).join('');
-  const adm = ENV.admin ? `<a class="btn ${name === 'admin' ? '' : 'soft'} sm" href="#admin">${ic('shield', 15)} Admin</a>` : '';
+  const adm = ENV.admin ? `<a class="btn ${name === 'admin' ? '' : 'soft'} sm" href="#admin">${ic('shield', 15)} ${ENV.mod ? 'Dashboard' : 'Admin'}</a>` : '';
   const acct = adm + (u
     ? `<a class="btn ghost sm" href="#me">${avatar(u, 'xs')} ${esc(u.gamertag)}</a><button class="iconbtn" data-act="logout" aria-label="Log out" title="Log out">${ic('logout', 16)}</button>`
     : (ENV.fb || ENV.codeAdmin) && ENV.admin ? `<button class="iconbtn" data-act="logout" aria-label="Log out" title="Log out">${ic('logout', 16)}</button>`
@@ -3534,7 +3534,7 @@ ADMPAGES.tournaments = () => {
     return `<tr><td><div class="row nw">${pic ? `<img class="tthumb" src="${esc(pic)}" alt="">` : ''}<div><div class="b"><a href="#tournament-${esc(t.id)}" style="color:inherit">${esc(t.title)}</a></div><div class="row gap-s">${gtag(g)}<span class="xs muted">${t.format === 'team' ? 'Squad' : 'Solo'}${t.mode ? ' · ' + MODE_LBL[t.mode] : ''}</span></div></div></div></td>
       <td class="b tnum">${t.kind === 'free' ? 'Free' : money(t.fee)}</td><td class="tnum">${t.slots - slotsLeft(t)} / ${t.slots}${slotInfo(t).review ? `<div class="xs muted">${slotInfo(t).review} under review</div>` : ''}</td>
       <td><select class="sel" style="min-height:36px;min-width:150px" data-change="tstat" data-id="${esc(t.id)}" aria-label="Status of ${esc(t.title)}">${BASE_STATUSES.map(([k, l]) => `<option value="${k}"${t.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select>${eff !== t.status ? `<div class="xs muted" style="margin-top:4px">Showing as ${STATUS[eff].label}</div>` : ''}</td>
-      <td class="muted">${fmtDate(t.startAt)}</td><td class="acts"><button class="iconbtn" data-act="addresult" data-id="${esc(t.id)}" aria-label="Add a result by hand" title="Add a result by hand (any team name)">${ic('list', 15)}</button><a class="iconbtn" href="#admin-comp-${esc(t.id)}" aria-label="Groups, fixtures and results" title="Groups, fixtures and results">${ic('layers', 15)}</a><button class="iconbtn" data-act="tedit" data-id="${esc(t.id)}" aria-label="Edit">${ic('edit', 15)}</button><button class="iconbtn danger" data-act="tdel" data-id="${esc(t.id)}" aria-label="Delete">${ic('trash', 15)}</button></td></tr>`;
+      <td class="muted">${fmtDate(t.startAt)}</td><td class="acts"><button class="iconbtn" data-act="addresult" data-id="${esc(t.id)}" aria-label="Add a result by hand" title="Add a result by hand (any team name)">${ic('list', 15)}</button><button class="iconbtn" data-act="addplayers" data-id="${esc(t.id)}" aria-label="Add top players" title="Add top players (kills, damage, matches)">${ic('users', 15)}</button><a class="iconbtn" href="#admin-comp-${esc(t.id)}" aria-label="Groups, fixtures and results" title="Groups, fixtures and results">${ic('layers', 15)}</a><button class="iconbtn" data-act="tedit" data-id="${esc(t.id)}" aria-label="Edit">${ic('edit', 15)}</button><button class="iconbtn danger" data-act="tdel" data-id="${esc(t.id)}" aria-label="Delete">${ic('trash', 15)}</button></td></tr>`;
   }).join('') : `<tr><td colspan="6" style="padding:26px;text-align:center" class="muted">No tournaments yet. Create the first one.</td></tr>`}</tbody></table></div>`;
 };
 CHG.tstat = el => { S.patch('tournaments', el.dataset.id, { status: el.value }); toast('Status updated.', 'good'); };
@@ -7529,6 +7529,8 @@ S.resync = async function (col, id) {
 // Players: Student ID + password (Appwrite Auth, stored as <studentId>@uugc-players.club). Committee: real Appwrite accounts with the "admin" label, username + password, then a 6-digit code screen.
 const FB_MAIL = '@uugc-players.club', AW_ADMIN_MAIL = '@uugc-admin.club', ADMIN_PHONE_MASK = '01********5', AKEY = 'uugc-aw-code';
 const ADMIN_CODES = ['a696150dc7e0cfa9331a7388f0a91a1a6a758a567123efd28f43e1b36e34eda8', '79de2d491088b2713acef48d47127c22449998d573a3d15369e0b958a2acffd7']; // SHA-256 of "uugc|code|<code>"
+const MOD_CODES = ['66032e19edb824729a9248a6f1e89e458a32c55e7463f9363c8b8e93afea75b7', '7c8b7edba3b232429aaa5feec166d3e8f3a08a76795c79f430b2d9c42e5f8c86', '8faa1ac00ae57da4aedd46a310dbbe4d31e1ea5f3e641fc61f5fb1ea358b5e20', 'f36e2ef3be4b9d9247d3c39c7221bf56587dc3fa429f343fa49ae8599de186d3', 'dfa2387ddb75360195186af6a086d678911e0a7aaa95de894af7a2a574df8dae', '89ac3714377699cd072ebd2ded161c33cd2d50b30c81b9ce3106eb352969211b']; // moderators: six codes, never the same one twice in a row
+const MOD_LAST = 'uugc-mod-last';
 async function sha256Hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
 setSession = function (id) { SESSION.userId = id; notify(); };
 inviteId = function (teamId, userId) { return teamId + '_' + userId; };
@@ -7560,7 +7562,7 @@ async function awOnAuth(user) {
   const isAdminAcct = !!(user && (user.labels || []).includes('admin'));
   let admin = false; if (isAdminAcct) { try { admin = sessionStorage.getItem(AKEY) === user.$id; } catch (e) {} }
   FB.uid = user && !isAdminAcct ? user.$id : null;
-  ENV.admin = admin; ENV.adminName = admin ? String(user.name || 'Admin').slice(0, 40) : 'Admin';
+  ENV.admin = admin; ENV.mod = !!(admin && (user.labels || []).includes('moderator')); ENV.adminName = admin ? String(user.name || (ENV.mod ? 'Moderator' : 'Admin')).slice(0, 40) : 'Admin';
   SESSION.userId = FB.uid;
   await fbSubscribe();
   if (FB.uid && !FB.creating && !DB.users[FB.uid]) { SESSION.userId = null; FB.uid = null; await awNoSession(); AWX.user = null; toast('That account was removed. Ask a club admin.', 'bad'); }
@@ -7683,8 +7685,11 @@ ACT.admincode = user => {
     body: `<div class="col">${fld('Code', inp('code', '', { attrs: 'inputmode="numeric" maxlength="6" autocomplete="one-time-code"' }), { id: 'f-code' })}</div>`,
     onClose: () => { if (!done) awNoSession(); },
     onSubmit: async f => {
-      let ok = false; try { ok = ADMIN_CODES.includes(await sha256Hex('uugc|code|' + String(f.code || '').trim())); } catch (e) { return 'This browser cannot check the code.'; }
+      const isMod = (user.labels || []).includes('moderator'); let ok = false, hx = '';
+      try { hx = await sha256Hex('uugc|code|' + String(f.code || '').trim()); ok = (isMod ? MOD_CODES : ADMIN_CODES).includes(hx); } catch (e) { return 'This browser cannot check the code.'; }
+      if (ok && isMod) { let last = ''; try { last = localStorage.getItem(MOD_LAST) || ''; } catch (e) {} if (last === hx) ok = false; }
       if (!ok) return 'That code is not right. Try again.';
+      if (isMod) { try { localStorage.setItem(MOD_LAST, hx); } catch (e) {} }
       done = true; try { sessionStorage.setItem(AKEY, user.$id); } catch (e) {}
       await awOnAuth(user);
       toast('Welcome, ' + ENV.adminName + '.', 'good'); go('admin');
@@ -7771,5 +7776,52 @@ footExtra = (() => { const _fe = footExtraBase; return () => (pwaStandalone() ? 
   forceNewPassword();
 })();
 
+
+// ======================= moderator role + top player stats =======================
+// A moderator logs in like an admin (own username, password and code list) but only sees the match-day tools below.
+// The sign-in comes from the Appwrite account label "moderator" (kept next to "admin" so the database accepts the saves).
+{ const st = document.createElement('style'); st.textContent = '.is-mod .iconbtn.danger,.is-mod [data-act$="del"],.is-mod [data-act="tdel"],.is-mod [data-act="cdel"],.is-mod [data-act="uban"],.is-mod [data-act="udel"],.is-mod [data-act="upw"]{display:none!important}'; document.head.appendChild(st); }
+{ const _oa = awOnAuth; awOnAuth = async function (u) { const r = await _oa.apply(this, arguments); try { document.documentElement.classList.toggle('is-mod', !!ENV.mod); } catch (e) {} return r; }; }
+const MOD_PAGES = ['', 'tournaments', 'comp', 'results', 'records', 'news'];
+{ const _ra = ROUTES.admin; ROUTES.admin = function (sub) {
+  if (!ENV.mod) return _ra.apply(this, arguments);
+  const s = sub || '', i = s.indexOf('-'), page = i < 0 ? s : s.slice(0, i);
+  const modHome = () => `<div class="wrap page"><div class="adm"><nav class="adm-nav" aria-label="Menu">${[['tournaments', 'Tournaments', 'trophy'], ['comp', 'Groups, fixtures, results', 'layers'], ['results', 'Quick results', 'list'], ['records', 'Tournament records', 'list'], ['news', 'News', 'news']].map(([k, l, i2]) => `<a href="#admin-${k}">${ic(i2, 17)}${l}</a>`).join('')}</nav><section style="min-width:0">${admHead('Welcome', 'Pick what you want to update from the menu.')}</section></div></div>`;
+  if (!MOD_PAGES.includes(page) || page === '') return modHome();
+  const keep = ADM.splice(0, ADM.length); const only = [['tournaments', 'Tournaments', 'trophy'], ['comp', 'Groups, fixtures, results', 'layers'], ['results', 'Quick results', 'list'], ['records', 'Tournament records', 'list'], ['news', 'News', 'news']];
+  only.forEach(x => ADM.push(x));
+  try { return _ra.apply(this, arguments); } finally { ADM.splice(0, ADM.length); keep.forEach(x => ADM.push(x)); }
+}; }
+['tdel', 'uban', 'udel', 'upw', 'startfresh', 'loaddemo', 'payok', 'payno'].forEach(k => { const f = ACT[k]; if (f) ACT[k] = function () { if (ENV.mod) return toast('Admins only. Moderators cannot do this.', 'bad'); return f.apply(this, arguments); }; });
+
+const PL_ROWS = 10;
+function playersForm(r, tid) {
+  if (!S.all('tournaments').length) return toast('Create a tournament first.', 'bad');
+  const x = r || { tournamentId: tid || tOpts()[0][0], title: 'Top players', kind: 'players', rows: [] };
+  const grid = Array.from({ length: PL_ROWS }, (_, i) => { const w = x.rows[i] || {}, c = (k, ph, v) => `<div style="flex:1;min-width:0">${inp(k + i, v == null ? '' : v, { ph })}</div>`; return `<div class="row nw" style="gap:6px"><span class="xs muted tnum" style="min-width:20px">${i + 1}</span><div style="flex:2;min-width:0">${inp('pn' + i, w.name || '', { ph: 'Player' })}</div><div style="flex:2;min-width:0">${inp('pt' + i, w.team || '', { ph: 'Team' })}</div>${c('pk', 'Kills', w.kills)}${c('pd', 'Damage', w.damage)}${c('pa', 'Assist', w.assists)}${c('pm', 'Matches', w.matches)}</div>`; }).join('');
+  modal({ title: r ? 'Edit top players' : 'Add top players', submit: 'Publish', body: `<div class="col">${fld('Tournament', sel('tournamentId', tOpts(), x.tournamentId), { id: 'f-tournamentId' })}${fld('Heading', inp('title', x.title, { ph: 'Top 5 players' }), { id: 'f-title' })}<div class="fld"><label class="lbl">Players</label><div class="col" style="gap:6px">${grid}</div><div class="xs muted" style="margin-top:6px">Type any player and team name. Only the player name and kills are needed. Damage, assists and matches played are optional. Leave unused rows empty. The list is sorted by kills.</div></div></div>`,
+    onSubmit: f => {
+      const rows = [];
+      for (let i = 0; i < PL_ROWS; i++) {
+        const n = String(f['pn' + i] || '').trim(), t = String(f['pt' + i] || '').trim(), v = k => String(f[k + i] || '').trim();
+        if (!n && !t && !v('pk') && !v('pd') && !v('pa') && !v('pm')) continue;
+        if (!n) return 'Row ' + (i + 1) + ': write the player name.';
+        for (const [k, l] of [['pk', 'kills'], ['pd', 'damage'], ['pa', 'assists'], ['pm', 'matches']]) if (v(k) !== '' && isNaN(+v(k))) return 'Row ' + (i + 1) + ': ' + l + ' must be a number.';
+        const w = { name: n, score: +v('pk') || 0 }; if (t) w.team = t; if (v('pk') !== '') w.kills = +v('pk'); if (v('pd') !== '') w.damage = +v('pd'); if (v('pa') !== '') w.assists = +v('pa'); if (v('pm') !== '') w.matches = +v('pm'); rows.push(w);
+      }
+      if (!rows.length) return 'Add at least one player.';
+      if (String(f.title || '').trim().length < 2) return 'Write a heading.';
+      S.put('results', { ...(r || { id: uid('rs'), at: Date.now() }), tournamentId: f.tournamentId, title: String(f.title).trim(), kind: 'players', rows }); toast('Top players saved.', 'good');
+    } });
+}
+ACT.addplayers = el => playersForm(null, el.dataset.id);
+{ const _f = CRUD.results.form; CRUD.results.form = function (r, tid) { return r && r.kind === 'players' ? playersForm(r) : _f.apply(this, arguments); }; }
+{ const _rc = resultCard; resultCard = function (r) {
+  if (r.kind !== 'players') return _rc.apply(this, arguments);
+  const t = S.get('tournaments', r.tournamentId), g = t && game(t.gameId), rows = (r.rows || []).slice().sort((a, b) => (b.kills || 0) - (a.kills || 0) || (b.damage || 0) - (a.damage || 0));
+  const has = k => rows.some(x => x[k] != null), ht = rows.some(x => x.team);
+  return `<div class="res"${g ? ` style="${gStyle(g)}"` : ''}><div class="row"><span class="b grow">${esc(r.title)}</span>${t ? `<a class="sm" href="#tournament-${esc(t.id)}">${esc(t.title)}</a>` : ''}<span class="xs muted">${fmtDate(r.at)}</span></div><div style="overflow-x:auto"><table class="stand"><thead><tr><th>#</th><th>Player</th>${ht ? '<th>Team</th>' : ''}<th>Kills</th>${has('damage') ? '<th>Damage</th>' : ''}${has('assists') ? '<th>Assist</th>' : ''}${has('matches') ? '<th>Matches</th>' : ''}</tr></thead><tbody>${rows.map((x, i) => `<tr><td class="tnum">${i + 1}</td><td${i === 0 ? ' class="b"' : ''}>${esc(x.name)}</td>${ht ? `<td>${esc(x.team || '–')}</td>` : ''}<td class="b tnum">${esc(x.kills == null ? '–' : x.kills)}</td>${has('damage') ? `<td class="tnum">${esc(x.damage == null ? '–' : x.damage)}</td>` : ''}${has('assists') ? `<td class="tnum">${esc(x.assists == null ? '–' : x.assists)}</td>` : ''}${has('matches') ? `<td class="tnum">${esc(x.matches == null ? '–' : x.matches)}</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
+}; }
+{ const _t = CRUD.results.cols[2]; CRUD.results.cols[2] = ['Type', r => r.kind === 'players' ? 'Top players · ' + plural((r.rows || []).length, 'player') : _t[1](r)]; }
 </script>
 </body></html>

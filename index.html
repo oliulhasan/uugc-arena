@@ -4826,7 +4826,6 @@ function leagueList() {
 }
 ACT.lgnew = el => {
   const l = syncLeagues().find(x => x.key === el.dataset.k); if (!l) return;
-  if (l.key === 'efootball') { toast('eFootball seasons are run from the eFootball system page.'); return go('admin-efootball-season'); }
   const n = S.where('tournaments', t => t.league && lkeyOf(t) === l.key).length + 1;
   modal({ title: 'New ' + l.short + ' season', sub: l.name, submit: 'Create season', body: `<div class="col">${fld('Season name', inp('season', 'Season ' + n), { id: 'f-season' })}${fld('Cover photo', imgField('cover', '', { big: true, banner: true, max: 1200, type: 'image/jpeg', budget: COVER_BUDGET, hint: 'Best size 1800 × 600. Wide banner for the card and the top of the page.' }), { full: true })}${fld('Home page ticket photo', imgField('tphoto', '', { big: true, wide: true, max: 1200, type: 'image/jpeg', budget: TICKET_BUDGET, hint: 'Best size 1611 × 976. Shown on the Home page ticket.' }), { full: true })}${fld('Poster', imgField('poster', '', { big: true, tall: true, max: 900, type: 'image/jpeg', budget: POSTER_BUDGET, hint: 'Best size 1080 × 1350. Shown on the season page.' }), { full: true })}<p class="xs muted">All three photos are optional. You can add players and make divisions on the next page.</p></div>`,
     onSubmit: f => {
@@ -4979,7 +4978,7 @@ const leagueTag = t => { const l = leagueOf(t); return l ? l.short + ' · ' + (t
   const _lg = ROUTES.league;
   ROUTES.league = arg => {
     const h = _lg(arg); if (typeof h !== 'string') return h;
-    const list = leagueSeasons(), t = list.find(x => x.id === arg) || list.find(x => x.status !== 'completed') || list[0]; if (!t || !leagueOf(t) || lkeyOf(t) === 'efootball') return h;
+    const list = leagueSeasons(), t = list.find(x => x.id === arg) || list.find(x => x.status !== 'completed') || list[0]; if (!t || !leagueOf(t) || (lkeyOf(t) === 'efootball' && t.seasonId)) return h;
     const mark = '<div class="card pad0"><div class="card-h" style="padding:14px 16px 0"><h3>Lifetime ranking</h3>', i = h.indexOf(mark);
     return i < 0 ? h : h.slice(0, i) + ratingCard(lkeyOf(t)) + h.slice(i);
   };
@@ -5220,7 +5219,7 @@ NAV.splice(3, 0, ['efootball', 'eFootball']);
 // every page: show waiting challenges and results
 Object.keys(ROUTES).filter(k => k !== 'admin').forEach(k => { const f = ROUTES[k]; if (typeof f !== 'function') return; ROUTES[k] = function () { const h = f.apply(this, arguments), b = efInbox(me()); return typeof h === 'string' && b ? `<div class="wrap" style="padding-top:14px">${b}</div>` + h : h; }; });
 // the old claim flow is for the other games only
-{ const _cu = claimUi; claimUi = x => (x.t && x.t.gameId === EF.game ? efFixtureUi(x) : _cu(x)); }
+{ const _cu = claimUi; claimUi = x => (x.t && x.t.gameId === EF.game && x.t.seasonId ? efFixtureUi(x) : _cu(x)); }
 
 // ---------- admin: Division League (Part 10), rounds, seasons, matches, K-Factor, ratings ----------
 const efLeagueT = () => { const cs = efCurSeason(); return cs ? S.where('tournaments', t => t.league && t.leagueKey === 'efootball' && t.seasonId === cs.id)[0] || null : null; };
@@ -7876,7 +7875,7 @@ function mdRanking(t) {
 // ---- Pending Match ----
 const mdRankInfo = (u, t) => {
   const k = lkeyOf(t);
-  try { if (k === 'efootball') { const r = efBoards().lt.find(x => x.u === u.id); return r ? { pos: r.pos, pts: efR1(r.pts) } : null; }
+  try { if (k === 'efootball' && t.seasonId) { const r = efBoards().lt.find(x => x.u === u.id); return r ? { pos: r.pos, pts: efR1(r.pts) } : null; }
     const rows = leagueRatings(k).rows, i = rows.findIndex(r => r.key === 'u:' + u.id); return i < 0 ? null : { pos: i + 1, pts: (Math.round(rows[i].rating * 10) / 10).toFixed(1) }; } catch (e) { return null; }
 };
 const mdPendingFor = v => { if (!v) return []; return fixtureRows(v.id).filter(x => x.t && x.t.league && x.m.state !== 'published' && !x.m.mstat && x.m.round); };
@@ -7979,9 +7978,14 @@ function mdReportsAdmin(t) {
 }
 { const _mp = mdPendingCard; mdPendingCard = function (x) {
   let h = _mp(x); const t = x.t;
-  if (t && t.gameId !== EF.game) { const old = claimUi(x); if (old && h.includes(old)) h = h.replace(old, mdScoreUi(x)); }
+  if (t && !(t.gameId === EF.game && t.seasonId)) { const old = claimUi(x); if (old && h.includes(old)) h = h.replace(old, mdScoreUi(x)); }
   const i = h.lastIndexOf('</div>'); return h.slice(0, i) + mdReportUi(x) + h.slice(i);
 }; }
 { const _ma = mdAdmin; mdAdmin = function (t) { return _ma(t) + mdReportsAdmin(t); }; }
+
+// ---- eFootball uses the same Division League as every game: the separate eFootball menu is gone ----
+{ const i = NAV.findIndex(x => x[0] === 'efootball'); if (i >= 0) NAV.splice(i, 1); const j = ADM.findIndex(x => x[0] === 'efootball'); if (j >= 0) ADM.splice(j, 1); }
+{ const _r = ROUTES.efootball; ROUTES.efootball = function () { setTimeout(() => go('league'), 0); return ''; }; }
+{ const _a = ADMPAGES.efootball; ADMPAGES.efootball = function () { setTimeout(() => go('admin-leagues'), 0); return ''; }; }
 </script>
 </body></html>

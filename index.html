@@ -3595,14 +3595,14 @@ function tournamentForm(t) {
       const need = f.needPlayers === '' ? null : Math.floor(+f.needPlayers), hrs = f.completeHours === '' ? null : Math.floor(+f.completeHours), gm = S.get('games', f.gameId);
       if (need !== null && !(need >= 1 && gm && need <= gm.maxTeam)) return `Players for a full squad must be between 1 and ${gm ? gm.maxTeam : 'the game maximum'}.`;
       if (hrs !== null && !(hrs >= 1 && hrs <= 720)) return 'Hours to complete a squad must be between 1 and 720.';
-      if (t && (f.mode || '') !== (t.mode || '') && stagesOf(t.id).length) return 'This tournament already has stages. Delete them on the Competition page before changing its type.';
+      if (t && !t.league && (f.mode || '') !== (t.mode || '') && stagesOf(t.id).length) return 'This tournament already has stages. Delete them on the Competition page before changing its type.';
       if (t) {
         if (slots < confirmedRegs(t.id).length) return `${confirmedRegs(t.id).length} entries are already confirmed, so slots cannot go below that.`;
         if ((f.gameId !== t.gameId || f.format !== t.format) && S.where('registrations', r => r.tournamentId === t.id && r.status !== 'cancelled').length) return 'Game and format cannot change once registrations exist.';
       }
       // a new picture wins; "Remove photo" clears it; otherwise the saved one stays
       const pick = (k) => f[k + '__rm'] ? '' : (f[k] || (t && t[k]) || '');
-      const rec = { ...(t || { id: uid('tn'), createdAt: Date.now() }), title: f.title.trim(), gameId: f.gameId, status: f.status, format: f.format, kind: f.kind, fee: f.kind === 'paid' ? fee : 0, slots, mode: f.mode || '', needPlayers: need, completeHours: hrs, openAt, closeAt, startAt, league: !!(t && t.league), season: (t && t.season) || '', prize: f.prize.trim(), venue: f.venue.trim() || 'Online', desc: f.desc.trim(), rules: f.rules.trim(), cover: pick('cover'), poster: pick('poster'), tphoto: pick('tphoto'), tvid: pick('tvid'), fx: f.fx || '', cfx: f.cfx || '', idc: { on: !!f.idOn, logo: f.idLogo || (t && t.idc && t.idc.logo) || '', sp: [0, 1, 2, 3].map(i => f['idSp' + i] || (t && t.idc && (t.idc.sp || [])[i]) || '') } };
+      const rec = { ...(t || { id: uid('tn'), createdAt: Date.now() }), title: f.title.trim(), gameId: f.gameId, status: f.status, format: f.format, kind: f.kind, fee: f.kind === 'paid' ? fee : 0, slots, mode: t && t.league ? (t.mode || 'h2h') : (f.mode || ''), needPlayers: need, completeHours: hrs, openAt, closeAt, startAt, league: !!(t && t.league), season: (t && t.season) || '', prize: f.prize.trim(), venue: f.venue.trim() || 'Online', desc: f.desc.trim(), rules: f.rules.trim(), cover: pick('cover'), poster: pick('poster'), tphoto: pick('tphoto'), tvid: pick('tvid'), fx: f.fx || '', cfx: f.cfx || '', idc: { on: !!f.idOn, logo: f.idLogo || (t && t.idc && t.idc.logo) || '', sp: [0, 1, 2, 3].map(i => f['idSp' + i] || (t && t.idc && (t.idc.sp || [])[i]) || '') } };
       if (new Blob([JSON.stringify(rec)]).size > RECORD_LIMIT) return 'The pictures and video are too big together for one tournament. Remove one or choose a shorter video.';
       S.put('tournaments', rec);
       logAct('tournament', `${t ? 'Edited' : 'Created'} tournament ${rec.title}`, { tid: rec.id });
@@ -4717,7 +4717,7 @@ const leagueSeasons = () => S.where('tournaments', t => t.league || isDiv(t)).so
 const seasonName = t => (t.season ? t.season + ' · ' : '') + t.title;
 function seasonRows(t) {
   const out = [];
-  stagesOf(t.id).filter(st => st.kind !== 'lobby').forEach(st => groupsOf(st.id).forEach(g => groupTable(t, st, g).rows.forEach(r => out.push({ ...r, div: g.name }))));
+  stagesOf(t.id).filter(st => st.kind !== 'lobby' && (!t.league || !leagueStage(t) || st.id === leagueStage(t).id)).forEach(st => groupsOf(st.id).forEach(g => groupTable(t, st, g).rows.forEach(r => out.push({ ...r, div: g.name }))));
   return out.sort((a, b) => (b.pts - a.pts) || (b.diff - a.diff) || (b.gf - a.gf));
 }
 const lgName = rid => { const r = S.get('registrations', rid), u = r && r.userId && S.get('users', r.userId); return u ? `<a href="#player-${esc(u.id)}">${esc(u.gamertag)}</a>` : esc(regName(rid)); };
@@ -7837,8 +7837,8 @@ LEAGUE_RULEBOOKS.efootball = {"t": "UUEFDL রুলবুক (Official Rulebook
 const MD_STATUS = ['Adjourned', 'Cancelled', 'Deferred', 'Postponed', 'No response'];
 const mdDate = ms => (ms ? new Date(ms).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : 'No dateline');
 const mdDays = t => {
-  const by = {}; leagueMatches(t).filter(m => m.state !== 'draft').forEach(m => { const n = m.round || 0; if (n) (by[n] = by[n] || []).push(m); });
-  return Object.keys(by).map(Number).sort((a, b) => a - b).map(n => ({ n, ms: by[n].sort((a, b) => (a.no || 0) - (b.no || 0)), dl: by[n].reduce((a, m) => Math.max(a, m.submitBy || 0), 0) || null }));
+  const by = {}, ls0 = leagueStage(t); leagueMatches(t).filter(m => m.state !== 'draft' && (!ls0 || m.sid === ls0.id)).forEach(m => { const n = m.round || 0; if (n) (by[n] = by[n] || []).push(m); });
+  return Object.keys(by).map(Number).sort((a, b) => a - b).map(n => ({ n, ms: by[n].sort((a, b) => (a.no || 0) - (b.no || 0)), dl: by[n].reduce((a, m) => Math.max(a, m.submitBy || 0), 0) || null, info: (t.mdinfo || {})[n] || {} }));
 };
 const mdDone = m => m.state === 'published';
 const mdRegUser = rid => { const r = S.get('registrations', rid); return r && r.userId ? S.get('users', r.userId) : null; };
@@ -7848,15 +7848,17 @@ function mdLine(m, past) {
   const mid = done ? `<b class="tnum">${esc(m.sa)} <span class="muted">vs</span> ${esc(m.sb)}</b>` : `<span class="muted">vs</span>`;
   return `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)">${mdWho(m.a)}<span style="text-align:center;min-width:54px">${mid}</span>${mdWho(m.b, true)}${bad ? `<div style="grid-column:1/-1;color:var(--bad);font-weight:700;font-size:13px">${esc(m.mstat || 'Result not submitted')}</div>` : ''}</div>`;
 }
+const MD_PRIO = '<div class="chip" style="margin:6px 0;display:inline-flex;gap:6px;align-items:center"><b>Priority Time:</b> the last 20 minutes of every match window.</div>';
 const mdHead = d => `Match Day ${d.n} <span class="muted" style="font-weight:600">(Dateline: ${esc(mdDate(d.dl))})</span>`;
+const mdNotice = d => (d.info && d.info.notice ? `<div class="notice info" style="margin:8px 0;white-space:pre-wrap"><span><b>Notice:</b> ${esc(d.info.notice)}</span></div>` : '') + (d.info && d.info.end ? `<div class="sm" style="margin:4px 0">Matches must be played by <b>${esc(mdDate(d.info.end))}</b>. Last time to send the result: <b>${esc(mdDate(d.dl))}</b>.</div>` : '');
 function mdRunning(t) {
   const days = mdDays(t); if (!days.length) return { html: '', cur: null, days };
   const cur = days.slice().reverse().find(d => d.ms.some(m => !mdDone(m) && !m.mstat)) || days[days.length - 1];
-  return { cur, days, html: `<div class="card" style="margin-top:20px"><div class="b" style="margin-bottom:4px;font-size:16px">${mdHead(cur)}</div><div class="xs muted" style="margin-bottom:6px">Running match day. Results appear here after the loser confirms.</div>${cur.ms.map(m => mdLine(m, cur.dl && Date.now() > cur.dl)).join('')}</div>` };
+  return { cur, days, html: `<div class="card" style="margin-top:20px"><div class="b" style="margin-bottom:4px;font-size:16px">${mdHead(cur)}</div><div class="xs muted" style="margin-bottom:2px">Running match day. Results appear here after your opponent accepts them.</div>${MD_PRIO}${mdNotice(cur)}${cur.ms.map(m => mdLine(m, cur.dl && Date.now() > cur.dl)).join('')}</div>` };
 }
 function mdPastDays(t, cur) {
   const old = mdDays(t).filter(d => !cur || d.n < cur.n).sort((a, b) => b.n - a.n); if (!old.length) return '';
-  return `<div class="card" style="margin-top:20px;padding-bottom:6px"><h3 style="margin-bottom:6px">Earlier match days</h3>${old.map(d => `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="b">MatchDay ${d.n} <span class="muted" style="font-weight:600">[Dateline ${esc(mdDate(d.dl))}]</span></span><span class="sm" style="color:var(--accent-ink);margin-left:auto">see more</span></summary><div style="margin-top:6px">${d.ms.map(m => mdLine(m, true)).join('')}</div></details>`).join('')}</div>`;
+  return `<div class="card" style="margin-top:20px;padding-bottom:6px"><h3 style="margin-bottom:6px">Earlier match days</h3>${old.map(d => `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="b">MatchDay ${d.n} <span class="muted" style="font-weight:600">[Dateline ${esc(mdDate(d.dl))}]</span></span><span class="sm" style="color:var(--accent-ink);margin-left:auto">see more</span></summary><div style="margin-top:6px">${mdNotice(d)}${d.ms.map(m => mdLine(m, true)).join('')}</div></details>`).join('')}</div>`;
 }
 function mdRanking(t) {
   const all = seasonRows(t); if (!all.length) return '';
@@ -7885,7 +7887,8 @@ function mdPendingCard(x) {
   const ri = ou ? mdRankInfo(ou, t) : null, aw = ou ? playerAwardList(ou.id) : [];
   const fbl = ou && ou.fb ? cleanFb(ou.fb) : '', wa = ou && ou.phone && canSeeContact(ou);
   const ach = aw.length ? aw.slice(0, 4).map(a => `<span class="chip hi nd">${esc(a.title || a.kind)}</span>`).join(' ') : '<span class="xs muted">No achievements yet</span>';
-  const dl = m.submitBy ? `<div class="sm" style="margin-top:10px"><b>Last date: ${esc(mdDate(m.submitBy))}</b><br><span class="xs muted">The last 20 minutes are Priority Time. Pending results must be sent and confirmed then.</span></div>` : '';
+  const mdd = mdDays(x.t).find(d => d.n === m.round) || { info: {} };
+  const dl = `<div class="sm" style="margin-top:10px">${m.submitBy ? `<b>Last date: ${esc(mdDate(m.submitBy))}</b>` : ''}${MD_PRIO}</div>${mdNotice(mdd)}`;
   return `<div class="card" style="margin-bottom:14px"><div class="row nw"><div class="grow"><span class="eyebrow">${esc(seasonName(t))}</span><div class="b" style="font-size:16px">Match Day ${esc(m.round)}</div></div><span class="chip bad">Pending</span></div>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:14px 0">${`<span class="row nw" style="gap:8px;min-width:0">${avatar(v, 'md')}<b style="overflow:hidden;text-overflow:ellipsis">${esc(meN)}</b></span>`}<span class="b muted">VS</span><span class="row nw" style="gap:8px;min-width:0;flex-direction:row-reverse;justify-content:flex-start">${ou ? avatar(ou, 'md') : ''}<b style="overflow:hidden;text-overflow:ellipsis">${ou ? `<a href="#player-${esc(ou.id)}" style="color:inherit">${esc(opN)}</a>` : esc(opN)}</b></span></div>
   ${ou ? `<div class="card flat" style="padding:12px"><div class="b">${esc(ou.name)}${ou.dept ? ' <span class="muted" style="font-weight:600">(' + esc(ou.dept) + ')</span>' : ''}</div><div class="sm" style="margin-top:4px">Current ranking: <b>${ri ? '#' + esc(ri.pos) : '–'}</b> · Points: <b>${ri ? esc(ri.pts) : '–'}</b></div><div class="row gap-s" style="flex-wrap:wrap;margin-top:8px">${ach}</div><div class="row gap-s" style="flex-wrap:wrap;margin-top:10px">${wa ? `<a class="btn sm" href="https://wa.me/${esc(waNum(ou.phone))}" target="_blank" rel="noopener">WhatsApp ${esc(ou.phone)}</a>` : ''}${fbl ? `<a class="btn ghost sm" href="${esc(fbl)}" target="_blank" rel="noopener">Facebook</a>` : ''}</div></div>` : '<div class="xs muted">The opponent has no account on the site. An admin will enter this result.</div>'}
@@ -7903,7 +7906,7 @@ Object.keys(ROUTES).filter(k => k !== 'admin' && k !== 'pending').forEach(k => {
 }; });
 
 // ---- admin: next match day + match status ----
-function mdNextDay(t, dl) {
+function mdNextDay(t, dl, info) {
   const gs = efGroups(t), made = []; if (!gs.length) return { err: 'Make divisions first.' };
   const st = leagueStage(t); let c = S.where('matches', m => m.tid === t.id).reduce((a, m) => Math.max(a, m.no || 0), 0), adv = 0;
   gs.forEach(g => {
@@ -7913,18 +7916,38 @@ function mdNextDay(t, dl) {
     const playing = new Set(rounds[r].flat()), bye = g.members.find(m => !playing.has(m));
     adv++; S.patch('groups', g.id, { rr: r + 1, byes: { ...(g.byes || {}), ...(bye ? { [r + 1]: bye } : {}) } });
   });
-  return adv ? { made: made.length } : { err: 'Every match day is already created.' };
+  if (adv && info && (info.notice || info.end)) { const n = made.length ? made[0].round : null; if (n) S.patch('tournaments', t.id, { mdinfo: { ...(S.get('tournaments', t.id).mdinfo || {}), [n]: info } }); }
+  return adv ? { made: made.length } : { err: 'Every match day is already created. The round robin is complete. Use "Go through to Group or Knockout" or "Finish this session".' };
 }
 function mdAdmin(t) {
   const days = mdDays(t).slice().reverse();
-  return `<div class="card"><div class="row nw"><div class="grow"><div class="b">Match days</div><div class="sm muted">One press gives every player one match for the next day. The dateline is the last time to send the result.</div></div><button class="btn ghost" data-act="tedit" data-id="${esc(t.id)}">Edit photos</button> <button class="btn" data-act="mdnext" data-t="${esc(t.id)}">Next match day</button></div></div>
-  ${days.length ? `<div class="card pad0"><div class="card-h" style="padding:16px 18px 0"><h3>Match status</h3><span class="xs muted">For a match that will not be played, choose why. It shows in red on the League page.</span></div>${days.map(d => `<div style="padding:10px 18px;border-top:1px solid var(--line)"><div class="b" style="margin-bottom:6px">${mdHead(d)}</div>${d.ms.filter(m => !mdDone(m)).map(m => `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="grow sm">${esc(regName(m.a))} <span class="muted">vs</span> ${esc(regName(m.b))}</span><select class="sel" id="mds-${esc(m.id)}" style="max-width:170px;min-height:36px"><option value="">Normal</option>${MD_STATUS.map(s => `<option${m.mstat === s ? ' selected' : ''}>${s}</option>`).join('')}</select><button class="btn ghost sm" data-act="mdsave" data-m="${esc(m.id)}">Save</button></div>`).join('') || '<div class="xs muted">All matches played.</div>'}</div>`).join('')}</div>` : ''}`;
+  return `<div class="card"><div class="row nw"><div class="grow"><div class="b">Match days</div><div class="sm muted">One press gives every player one match for the next day. The dateline is the last time to send the result.</div></div><button class="btn ghost" data-act="tedit" data-id="${esc(t.id)}">Edit photos</button> <button class="btn" data-act="mdnext" data-t="${esc(t.id)}">Next match day</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" data-act="mdadvance" data-t="${esc(t.id)}">Go through to Group or Knockout</button><button class="btn ghost sm" data-act="mdfinish" data-t="${esc(t.id)}">Finish this session</button></div><div class="xs muted" style="margin-top:8px">The Priority Time line (last 20 minutes of every match window) always shows on the League page and every match card.</div></div>
+  ${days.length ? `<div class="card pad0"><div class="card-h" style="padding:16px 18px 0"><h3>Match status</h3><span class="xs muted">For a match that will not be played, choose why. It shows in red on the League page.</span></div>${days.map(d => `<div style="padding:10px 18px;border-top:1px solid var(--line)"><div class="row nw" style="margin-bottom:6px"><div class="b grow">${mdHead(d)}</div><button class="btn ghost sm" data-act="mdday" data-t="${esc(t.id)}" data-n="${d.n}">Notice and times</button></div>${d.ms.filter(m => !mdDone(m)).map(m => `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="grow sm">${esc(regName(m.a))} <span class="muted">vs</span> ${esc(regName(m.b))}</span><select class="sel" id="mds-${esc(m.id)}" style="max-width:170px;min-height:36px"><option value="">Normal</option>${MD_STATUS.map(s => `<option${m.mstat === s ? ' selected' : ''}>${s}</option>`).join('')}</select><button class="btn ghost sm" data-act="mdsave" data-m="${esc(m.id)}">Save</button></div>`).join('') || '<div class="xs muted">All matches played.</div>'}</div>`).join('')}</div>` : ''}`;
 }
 { const _lm = leagueManage; leagueManage = function (tid) { const h = _lm(tid), t = S.get('tournaments', tid); if (!t || !t.league) return h; const i = h.lastIndexOf('</div>'); return i < 0 ? h : h.slice(0, i) + mdAdmin(t) + h.slice(i); }; }
 ACT.mdnext = el => {
   const t = tOfEl(el); if (!t) return;
-  modal({ title: 'Next match day', sub: t.title, submit: 'Create', body: `<div class="col">${fld('Dateline (last time to send the result)', inp('dl', toLocalInput(Date.now() + 7 * 86400000), { type: 'datetime-local' }), { id: 'f-dl', hint: 'Bangladesh time. Every player gets one match in their division.' })}</div>`,
-    onSubmit: f => { const ms = fromLocalInput(f.dl) || 0; if (!ms) return 'Choose the dateline.'; const r = mdNextDay(t, ms); if (r.err) return r.err; toast(`Match day created: ${r.made} matches.`, 'good'); } });
+  modal({ title: 'Next match day', sub: t.title, submit: 'Create', body: `<div class="col">${fld('Notice for this match day (optional)', `<textarea class="inp" name="notice" id="f-notice" rows="3" placeholder="For example: play on the custom room, send the screenshot to the admin."></textarea>`, { id: 'f-notice', full: true })}${fld('Matches must be played by (optional)', inp('end', '', { type: 'datetime-local' }), { id: 'f-end', hint: 'Bangladesh time.' })}${fld('Last time to send the result', inp('dl', toLocalInput(Date.now() + 7 * 86400000), { type: 'datetime-local' }), { id: 'f-dl', hint: 'Bangladesh time. This is the dateline. Every player gets one match in their division.' })}</div>`,
+    onSubmit: f => { const ms = fromLocalInput(f.dl) || 0; if (!ms) return 'Choose the last time to send the result.'; const en = f.end ? fromLocalInput(f.end) : 0; if (en && en > ms) return 'The play-by time must not be after the last time to send the result.'; const r = mdNextDay(t, ms, { notice: String(f.notice || '').trim().slice(0, 1500), end: en || null }); if (r.err) return r.err; toast(`Match day created: ${r.made} matches.`, 'good'); } });
+};
+ACT.mdday = el => {
+  const t = tOfEl(el), n = +el.dataset.n; if (!t) return; const d = mdDays(t).find(x => x.n === n); if (!d) return;
+  modal({ title: 'Match Day ' + n, sub: t.title, submit: 'Save', body: `<div class="col">${fld('Notice (optional)', `<textarea class="inp" name="notice" id="f-notice" rows="3">${esc(d.info.notice || '')}</textarea>`, { id: 'f-notice', full: true })}${fld('Matches must be played by (optional)', inp('end', toLocalInput(d.info.end), { type: 'datetime-local' }), { id: 'f-end' })}${fld('Last time to send the result', inp('dl', toLocalInput(d.dl), { type: 'datetime-local' }), { id: 'f-dl', hint: 'Bangladesh time.' })}</div>`,
+    onSubmit: f => { const ms = fromLocalInput(f.dl) || 0; if (!ms) return 'Choose the last time to send the result.'; const en = f.end ? fromLocalInput(f.end) : 0; if (en && en > ms) return 'The play-by time must not be after the last time to send the result.';
+      d.ms.forEach(m => S.patch('matches', m.id, { submitBy: ms })); S.patch('tournaments', t.id, { mdinfo: { ...(S.get('tournaments', t.id).mdinfo || {}), [n]: { notice: String(f.notice || '').trim().slice(0, 1500), end: en || null } } }); toast('Match day saved.', 'good'); } });
+};
+// round robin is done: the top players go on to a Group round or a Knockout (the normal stage tools do the rest)
+ACT.mdadvance = el => {
+  const t = tOfEl(el), st = t && leagueStage(t); if (!st) return;
+  modal({ title: 'Go through to Group or Knockout', sub: t.title, submit: 'Next', body: `<div class="col">${fld('How many players go through?', sel('n', [['8', 'Top 8'], ['16', 'Top 16'], ['32', 'Top 32']], '16'), { id: 'f-n', hint: 'They are taken from the season ranking. In the next step you choose Groups or Knockout.' })}</div>`,
+    onSubmit: f => { const n = Math.floor(+f.n) || 16, rows = seasonRows(t).slice(0, n); if (rows.length < 2) return 'There are not enough ranked players yet.';
+      S.patch('stages', st.id, { qual: { mode: 'overall', n }, qualified: rows.map(r => r.id) }); toast('Top ' + rows.length + ' chosen. Now choose Groups or Knockout.', 'good'); setTimeout(() => ACT.cnext({ dataset: { t: t.id, s: st.id } }), 80); } });
+};
+ACT.mdfinish = el => {
+  const t = tOfEl(el); if (!t) return;
+  modal({ title: 'Finish this session', sub: t.title, submit: 'Finish and start a new session', body: '<p class="sm">This closes the session. Its results and ranking stay saved. A new session form opens next.</p>',
+    onSubmit: () => { S.patch('tournaments', t.id, { status: 'completed' }); toast('Session finished.', 'good'); setTimeout(() => ACT.lgnew({ dataset: { k: lkeyOf(t) } }), 80); } });
 };
 ACT.mdsave = el => { const s = document.getElementById('mds-' + el.dataset.m); if (!s) return; S.patch('matches', el.dataset.m, { mstat: s.value || null }); toast('Saved.', 'good'); };
 MOD_PAGES.push('leagues');
